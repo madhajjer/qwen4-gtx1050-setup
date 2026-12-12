@@ -1,0 +1,30 @@
+Load requested for local:inkling-2-mini-q8_0:f3622719cd56.
+Check progress: magnitude models show local:inkling-2-mini-q8_0:f3622719cd56
+load_s=401
+  Active model    Inkling 2 Mini (IQ1_S)
+prompt_tokens=2269 completion_tokens=2 chunks=2 ttft=284.82s decode=3.2 tok/s total=285.7s
+usage: {'prompt_tokens': 2269, 'completion_tokens': 2, 'total_tokens': 2271, 'prompt_tokens_details': {'cached_tokens': 0}}
+palindrome: prompt=69 tok ttft=10.2s pp~6.7 tok/s completion=98 decode=6.48 tok/s wall=25.9s
+
+def is_palindrome(s):
+    cleaned = ''.join(c for c in s.lower() if c.isalnum())
+    return cleaned == cleaned[::-1]
+
+assert is_palindrome("A man, a plan, a canal!") == True
+assert is_palindrome("racecar") == True
+assert is_palindrome("hello") == False
+
+Traceback (most recent call last):
+  File "/tmp/magnitude-smoke/qwen_is_palindrome.py", line 6, in <module>
+    assert is_palindrome("A man, a plan, a canal!") == True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+PALINDROME_FAIL
+prompt_tokens=26 completion_tokens=128 chunks=128 ttft=5.41s decode=4.3 tok/s total=35.1s
+usage: {'prompt_tokens': 26, 'completion_tokens': 128, 'total_tokens': 154, 'prompt_tokens_details': {'cached_tokens': 0}}
+prompt_tokens=26 completion_tokens=128 chunks=128 ttft=5.32s decode=5.7 tok/s total=27.8s
+usage: {'prompt_tokens': 26, 'completion_tokens': 128, 'total_tokens': 154, 'prompt_tokens_details': {'cached_tokens': 0}}
+prompt_tokens=26 completion_tokens=128 chunks=128 ttft=5.20s decode=6.0 tok/s total=26.7s
+usage: {'prompt_tokens': 26, 'completion_tokens': 128, 'total_tokens': 154, 'prompt_tokens_details': {'cached_tokens': 0}}
+peak_used_MB=10711 min_avail_MB=4647 peak_vram_MB=3605
+Stopped the active local model.

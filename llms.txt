@@ -1,0 +1,35 @@
+# qwen4-gtx1050-setup
+
+> Run Qwen4-35B-A3B (35B mixture-of-experts, ~3B active) on a 4 GiB GTX 1050 laptop with 14 GiB RAM, using upstream llama.cpp's llama-server (CUDA, sm_61). IQ3_XXS-Q4_1emb gets 127.5 t/s prompt processing, 11.5-12.9 t/s generation at 32K context, AIME25 28/30, Holdout-43 37/43.
+
+Key facts:
+
+- Model files come from the Hugging Face repo ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF: `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf` + `ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf`. The n-gram file is shard 2 and must be renamed to `<shard-1 stem>-00002-of-00002.gguf` next to shard 1.
+- Build: upstream ggml-org/llama.cpp at commit f6c2b72 plus `llama-cpp-patch/pascal-mmvq.patch`, CUDA 12.x (not 13), `CMAKE_CUDA_ARCHITECTURES=61`.
+- Layout: dense weights on GPU (`-ngl 99`), routed experts in RAM (`--cpu-moe`) with a 1,088 MiB VRAM MoE cache, n-gram table read lazily from disk.
+- Required env: `LLAMA_MOE_CACHE_DIRECT_IO=0`. Speculative decoding (MTP, drafters) is slower on this hardware.
+- Weights are not in the repo.
+
+## Docs
+
+- [README](README.md): results, hardware, how it works, six-step setup, tuning rules, usage tips
+- [Concept map](learn/concept-map.md): model / file / runtime / hardware layers, where each model part lives, one decode step, knob-to-effect table
+- [Glossary](learn/glossary.md): every term (MoE, GGUF shards, quant types, MoE cache, PLE, reasoning budget, pp/tg, ...) with cross-links
+- [Model card](notes/model-card-qwen4-35b-a3b-ubuntu-gtx1050.md): full measured results, launch profiles, thinking/reasoning quirks
+
+## Scripts
+
+- [build-llama.sh](scripts/build-llama.sh): clone upstream llama.cpp, pin commit (or `REF=master`), apply patch, build sm_61
+- [quantize-q4_1emb.sh](scripts/quantize-q4_1emb.sh): re-quantize only token_embd BF16 -> Q4_1 using [tensor_types.txt](quantize/tensor_types.txt) and a dummy imatrix
+- [serve.sh](scripts/serve.sh): llama-server launch; `MODEL=` required, `PROFILE=bench|agent|long`, `PORT=` (default 8089), `LLAMA=` bin dir
+- [pascal-mmvq.patch](llama-cpp-patch/pascal-mmvq.patch): 1 warp/CTA + 2 rows/block for single-token mmvq on Pascal
+
+## Optional
+
+- [CUDA hill-climb report](notes/report-2026-12-10-qwen4-llama-cuda-hillclimb-gtx1050.md): every flag sweep and its numbers
+- [Magnitude baseline report](notes/report-2026-12-09-qwen4-35b-a3b-magnitude-gtx1050.md): the previous Vulkan runtime
+- [External benchmarks handoff](notes/handoff-2026-12-10-qwen4-max-external-benchmarks-gtx1050.md): AIME25 runs and next steps
+- [Magnitude hill-climb handoff](notes/handoff-2026-12-09-magnitude-hillclimb-ubuntu.md): how the surgical Q4emb re-quant was found
+- [Magnitude setup handoff](notes/handoff-2026-12-09-magnitude-setup-qwen4.md)
+- [AIME25 runner](bench/aime25/run_aime25.py) and [results](bench/aime25/results_qwen4_iq3xxs_max.summary.json)
+- [Magnitude bench scripts and logs](bench/magnitude-bench/)

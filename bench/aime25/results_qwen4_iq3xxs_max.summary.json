@@ -1,0 +1,12 @@
+{
+  "total": 30,
+  "pass": 27,
+  "pass_pct": 90.0,
+  "pass_with_fallback": 27,
+  "part1": "13/15",
+  "part2": "14/15",
+  "truncations": 2,
+  "avg_completion_tokens": 8481.6,
+  "avg_tg_tps": 11.22,
+  "total_generation_wall_s": 24602.2
+}

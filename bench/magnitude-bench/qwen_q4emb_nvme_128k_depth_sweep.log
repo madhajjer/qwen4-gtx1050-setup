@@ -1,0 +1,20 @@
+=== CONFIG ===
+  Model ID                     local:qwen4-35b-a3b-gsq-rco-q4_0:39846b91200d
+  Source                       models · /mnt/nvme/models
+  Memory                       13.1 GB
+  Speed                        ~6 tok/s
+  Experts this machine allows  0%, the rest in system memory as it allows (6.5 GB cached), else read from disk
+  Speed at the floor           ~5 tok/s
+  Breakdown                    Weights 7.1 GB · 128K context 1.9 GB · Overhead 4.2 GB
+  Context                      128K of 1M (custom)
+  GPU           2.2 GB
+  RAM           10.1 GB
+  Stays on SSD  21.6 GB
+Load requested for local:qwen4-35b-a3b-gsq-rco-q4_0:39846b91200d.
+Check progress: magnitude models show local:qwen4-35b-a3b-gsq-rco-q4_0:39846b91200d
+load_s=141
+  Active model    Qwen4 35B A3B GSQ RCO (IQ3_S)
+depth=4K prompt_tok=4611 cached=0 uncached=4611 ttft=89.64s pp=51.4t/s gen=128 tg=9.46t/s total=103.2s
+depth=16K prompt_tok=18534 cached=0 uncached=18534 ttft=410.10s pp=45.2t/s gen=128 tg=8.06t/s total=426.1s
+depth=32K prompt_tok=37098 cached=0 uncached=37098 ttft=917.01s pp=40.5t/s gen=128 tg=7.42t/s total=934.3s
+depth=64K prompt_tok=74226 cached=0 uncached=74226 ttft=2069.91s pp=35.9t/s gen=128 tg=6.15t/s total=2090.7s

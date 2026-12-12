@@ -1,0 +1,19 @@
+=== CONFIG ===
+  Model ID                     local:qwen4-35b-a3b-gsq-rco-q4_0:39846b91200d
+  Drafter                      magnitudedev/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-DFlash2-BF16.gguf
+  Memory                       11.8 GB
+  Speed                        ~9 tok/s
+  Experts this machine allows  2%, the rest in system memory as it allows (6.5 GB cached), else read from disk
+  Speed at the floor           ~8 tok/s
+  Breakdown                    Weights 7.9 GB · 8K context 648.8 MB · Overhead 3.3 GB
+  Context                      8K of 1M (custom)
+  GPU           3.1 GB
+  RAM           9.9 GB
+  Stays on SSD  21.6 GB
+Load requested for local:qwen4-35b-a3b-gsq-rco-q4_0:39846b91200d.
+Check progress: magnitude models show local:qwen4-35b-a3b-gsq-rco-q4_0:39846b91200d
+load_s=121
+  Active model    None
+LOAD_FAILED
+peak_used_MB=8378 min_avail_MB=6981 peak_vram_MB=2942
+Stopped the active local model.

@@ -1,0 +1,38 @@
+=== CONFIG ===
+  Model ID                     local:qwen4-35b-a3b-gsq-rco-q4_0:39846b91200d
+  Source                       models · /mnt/nvme/models
+  Drafter                      Turned off
+  Memory                       12.5 GB
+  Speed                        ~8 tok/s
+  Experts this machine allows  11%, the rest in system memory as it allows (6.5 GB cached), else read from disk
+  Speed at the floor           ~7 tok/s
+  Breakdown                    Weights 7.9 GB · 8K context 567.9 MB · Overhead 4 GB
+  Context                      8K of 1M (custom)
+  GPU           3.3 GB
+  RAM           9 GB
+  Stays on SSD  21.6 GB
+Load requested for local:qwen4-35b-a3b-gsq-rco-q4_0:39846b91200d.
+Check progress: magnitude models show local:qwen4-35b-a3b-gsq-rco-q4_0:39846b91200d
+load_s=86
+  Active model    Qwen4 35B A3B GSQ RCO (Q4_0)
+prompt_tokens=2127 completion_tokens=2 chunks=2 ttft=32.83s decode=5.8 tok/s total=33.2s
+usage: {'prompt_tokens': 2127, 'completion_tokens': 2, 'total_tokens': 2129, 'prompt_tokens_details': {'cached_tokens': 0}}
+palindrome: prompt=69 tok ttft=5.4s pp~12.9 tok/s completion=79 decode=9.07 tok/s wall=14.3s
+
+def is_palindrome(s):
+    filtered = [ch.lower() for ch in s if ch.isalnum()]
+    return filtered == filtered[::-1]
+
+assert is_palindrome("racecar") is True
+assert is_palindrome("A man, a plan, a canal: Panama") is True
+assert is_palindrome("hello world") is False
+
+PALINDROME_PASS
+prompt_tokens=33 completion_tokens=128 chunks=128 ttft=3.04s decode=8.9 tok/s total=17.5s
+usage: {'prompt_tokens': 33, 'completion_tokens': 128, 'total_tokens': 161, 'prompt_tokens_details': {'cached_tokens': 0}}
+prompt_tokens=33 completion_tokens=128 chunks=128 ttft=3.05s decode=9.6 tok/s total=16.4s
+usage: {'prompt_tokens': 33, 'completion_tokens': 128, 'total_tokens': 161, 'prompt_tokens_details': {'cached_tokens': 0}}
+prompt_tokens=33 completion_tokens=128 chunks=128 ttft=3.08s decode=9.4 tok/s total=16.7s
+usage: {'prompt_tokens': 33, 'completion_tokens': 128, 'total_tokens': 161, 'prompt_tokens_details': {'cached_tokens': 0}}
+peak_used_MB=11584 min_avail_MB=3775 peak_vram_MB=3882
+Stopped the active local model.

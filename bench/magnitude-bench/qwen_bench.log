@@ -1,0 +1,38 @@
+lfm-hermes: inactive
+Load requested for hf:ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf.
+Check progress: magnitude models show hf:ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf
+load_s=459
+  Active model    Qwen4 35B-A3B (IQ2_S)
+prompt_tokens=2127 completion_tokens=2 chunks=2 ttft=41.08s decode=2.1 tok/s total=42.0s
+usage: {'prompt_tokens': 2127, 'completion_tokens': 2, 'total_tokens': 2129, 'prompt_tokens_details': {'cached_tokens': 0}}
+Traceback (most recent call last):
+  File "~/Github/evals/notes/magnitude-bench/qwen_prompt.py", line 15, in <module>
+    ct=usage["completion_tokens"]; pt=usage["prompt_tokens"]
+       ~~~~~^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+PALINDROME_FAIL
+Traceback (most recent call last):
+  File "~/Github/evals/notes/magnitude-bench/tg.py", line 6, in <module>
+    with urllib.request.urlopen(req,timeout=1800) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 493, in open
+    response = meth(req, response)
+  File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/lib/python3.14/urllib/request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 500: Internal Server Error
+prompt_tokens=33 completion_tokens=128 chunks=128 ttft=116.43s decode=5.6 tok/s total=139.5s
+usage: {'prompt_tokens': 33, 'completion_tokens': 128, 'total_tokens': 161, 'prompt_tokens_details': {'cached_tokens': 0}}
+prompt_tokens=33 completion_tokens=128 chunks=128 ttft=5.55s decode=7.3 tok/s total=23.3s
+usage: {'prompt_tokens': 33, 'completion_tokens': 128, 'total_tokens': 161, 'prompt_tokens_details': {'cached_tokens': 0}}
+peak_used_MB=12925 min_avail_MB=2435 peak_vram_MB=3739

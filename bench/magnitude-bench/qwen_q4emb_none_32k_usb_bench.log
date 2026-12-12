@@ -1,0 +1,37 @@
+=== CONFIG ===
+  Model ID                     local:qwen4-35b-a3b-gsq-rco-q4_0:39846b91200d
+  Drafter                      Turned off
+  Memory                       12.5 GB
+  Speed                        ~8 tok/s
+  Experts this machine allows  7%, the rest in system memory as it allows (6.5 GB cached), else read from disk
+  Speed at the floor           ~7 tok/s
+  Breakdown                    Weights 7.7 GB · 32K context 820 MB · Overhead 4 GB
+  Context                      32K of 1M (custom)
+  GPU           2.9 GB
+  RAM           9.3 GB
+  Stays on SSD  21.6 GB
+Load requested for local:qwen4-35b-a3b-gsq-rco-q4_0:39846b91200d.
+Check progress: magnitude models show local:qwen4-35b-a3b-gsq-rco-q4_0:39846b91200d
+load_s=85
+  Active model    Qwen4 35B A3B GSQ RCO (Q4_0)
+prompt_tokens=2127 completion_tokens=2 chunks=2 ttft=33.59s decode=2.0 tok/s total=34.3s
+usage: {'prompt_tokens': 2127, 'completion_tokens': 2, 'total_tokens': 2129, 'prompt_tokens_details': {'cached_tokens': 0}}
+palindrome: prompt=69 tok ttft=10.1s pp~6.8 tok/s completion=79 decode=5.58 tok/s wall=24.7s
+
+def is_palindrome(s):
+    filtered = [ch.lower() for ch in s if ch.isalnum()]
+    return filtered == filtered[::-1]
+
+assert is_palindrome("racecar") is True
+assert is_palindrome("A man, a plan, a canal: Panama") is True
+assert is_palindrome("hello world") is False
+
+PALINDROME_PASS
+prompt_tokens=33 completion_tokens=128 chunks=128 ttft=5.46s decode=6.5 tok/s total=25.3s
+usage: {'prompt_tokens': 33, 'completion_tokens': 128, 'total_tokens': 161, 'prompt_tokens_details': {'cached_tokens': 0}}
+prompt_tokens=33 completion_tokens=128 chunks=128 ttft=5.23s decode=6.9 tok/s total=23.9s
+usage: {'prompt_tokens': 33, 'completion_tokens': 128, 'total_tokens': 161, 'prompt_tokens_details': {'cached_tokens': 0}}
+prompt_tokens=33 completion_tokens=128 chunks=128 ttft=5.03s decode=6.9 tok/s total=23.5s
+usage: {'prompt_tokens': 33, 'completion_tokens': 128, 'total_tokens': 161, 'prompt_tokens_details': {'cached_tokens': 0}}
+peak_used_MB=10090 min_avail_MB=5269 peak_vram_MB=3720
+Stopped the active local model.

@@ -1,0 +1,14 @@
+{
+  "id": "AIME25-I-15",
+  "meta_nudge": "Before diving into lengthy casework, briefly pause to consider 2-3 ways to frame or order the problem and pick the cleanest one. If your current approach branches into many tedious sub-cases, stop, step back, and try a simpler reformulation instead of grinding through it.",
+  "gold": "735",
+  "raw_boxed": null,
+  "pred": null,
+  "correct": false,
+  "finish_reason": "length",
+  "completion_tokens": 24576,
+  "tg_tps": 11.02,
+  "wall_s": 2233.7,
+  "repeated_120char_windows": 0,
+  "content": ""
+}

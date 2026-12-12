@@ -1,0 +1,612 @@
+=== AIME25-I-15 ZERO-HINT META-PROMPT TEST (xhigh, max_tokens=24576) ===
+<think>
+This is AIME 2016 II Problem 13 (or similar). Answer 132.
+
+Let me verify by working it out.
+
+We need triples $(a,b,c)$ with $1 \le a,b,c \le 3^6$ and $3^7 \mid a^3+b^3+c^3$.
+
+Key idea: consider cubes mod powers of 3. Let's think about the 3-adic valuation.
+
+Case analysis based on how many of $a,b,c$ are divisible by 3.
+
+Let me set up: For $x$ divisible by 3, write $x = 3y$. Then $x^3 = 27y^3$.
+
+Approach: Count based on valuation structure.
+
+Let's think about it more cleanly. Note $3^6$ range: $a$ ranges over $1..3^6$.
+
+Case 1: All of $a,b,c$ divisible by 3. Write $a=3a', b=3b', c=3c'$ with $a',b',c' \le 3^5$. Then $a^3+b^3+c^3 = 27(a'^3+b'^3+c'^3)$, need $3^4 \mid a'^3+b'^3+c'^3$.
+
+So define $f(k)$ = number of triples $(x,y,z)$ with $1\le x,y,z \le 3^k$ and $3^{k+1} \mid x^3+y^3+z^3$. Then $N = f(6)$, and the recursion: triples all divisible by 3 contribute $f(5)$... wait, need $3^4 \mid a'^3+b'^3+c'^3$ with $a',b',c'\le 3^5$. Hmm, that's $3^{4}$ divides sum, but the "natural" statement for range $3^5$ would be $3^6$. So define $g(k,m)$ = number of triples with entries $\le 3^k$ and $3^m \mid$ sum. Hmm, let's be careful.
+
+Better: Let's directly analyze the condition using structure of cubes mod powers of 3.
+
+Observation: For $x$ not divisible by 3, $x^3 \equiv \pm 1 \pmod 9$. Actually mod 9: $x^3 \in \{1, 8\}$. Mod 27: cubes of units are $\equiv \pm 1 \pmod 9$... Let's compute: units mod 27, cubes: the group of units mod 27 has order 18; cubes form subgroup of order 6: $\{1, 8, 26, ... \}$. Hmm.
+
+Alternative cleaner approach: Let's count the number of solutions using the structure: we need $a^3+b^3+c^3 \equiv 0 \pmod{3^7}$.
+
+Let me think in terms of valuations. Let $\alpha = v_3(a)$, etc.
+
+Subcase A: none of $a,b,c$ divisible by 3. Then $a^3+b^3+c^3 \equiv$ sum of three units each $\equiv \pm 1 \pmod 9$. Sum of three values in $\{1,8\}$ mod 9: $1+1+1=3$, $1+1+8=10\equiv1$, $1+8+8=17\equiv 8$, $8+8+8=24\equiv6$. None is $0 \bmod 9$. So no solutions.
+
+Subcase B: exactly one divisible by 3, say $a$ (times 3 choices for which). Then $b^3+c^3 \equiv 0 \pmod 3$ requires... $b^3+c^3$ with $b,c$ units: $b^3+c^3 \equiv \pm 1 \pm 1 \pmod 9$, which is $\{2, 0, -2\}$ i.e. $\{2,0,7\}$ mod 9. Hmm, $b^3+c^3 \equiv 0 \pmod 9$ possible when $b^3\equiv 1, c^3 \equiv 8$. Then we need $a^3 + b^3+c^3 \equiv 0 \pmod{3^7}$ where $v_3(a^3)\ge 3$. Let's handle: we need $3^7 \mid a^3 + (b^3+c^3)$. With $a = 3a'$, $a^3 = 27a'^3$, $v_3 \ge 3$. Hmm, need more careful.
+
+Let me instead think of a clean recursive/counting approach.
+
+Clean framing: Let $S(n) = \#\{(a,b,c) : 1\le a,b,c \le 3^n, 3^{n+1} \mid a^3+b^3+c^3\}$. Hmm, but the recursion changes the exponent relative to range. Let's define $T(k, m) = \#\{(a,b,c): 1 \le a,b,c\le 3^k, 3^m \mid a^3+b^3+c^3\}$.
+
+Key: if all three divisible by 3: contributes $T(k-1, m-3)$.
+If exactly one divisible by 3: then $v_3(a^3)\ge 3$, so we need $3^{\min(m,3)} \mid b^3+c^3$... Actually condition $3^m \mid a^3+b^3+c^3$ with $3^3 \mid a^3$.
+
+If $m \le 3$: condition is $3^m \mid b^3+c^3$.
+If $m > 3$: need $3^3 \mid b^3+c^3$ AND $3^m \mid a^3 + b^3+c^3$.
+
+Hmm, this gets complicated but let's think about when $b, c$ are units (not divisible by 3): $b^3 + c^3 \equiv 0 \pmod 3$ iff $b^3 \equiv -c^3 \pmod 3$, i.e., $b \equiv -c \pmod 3$. Then $b^3+c^3 = (b+c)(b^2-bc+c^2)$. Note $b^2-bc+c^2 \equiv 1+1+1 = 3 \pmod 9$ when $b\equiv -c \pmod 3$? Let's check: if $b + c \equiv 0 \pmod 3$, write $c = -b + 3t$. Then $b^2 - bc + c^2$. Let's compute mod 9 in general: Let $b \equiv 1$ or $2 \pmod 3$.
+
+Take $b=1, c=2$: $1 - 2 + 4 = 3$. $v_3 = 1$.
+$b=1,c=5$: $1 - 5 + 25 = 21 = 3\cdot 7$, $v_3=1$.
+$b=2,c=1$: same by symmetry $4-2+1=3$, $v_3=1$.
+$b=4,c=2$: $16-8+4=12$, $v_3=1$.
+$b=2,c=4$: same.
+$b=5,c=4$: $25-20+16=21$, $v_3=1$.
+$b=4,c=5$: $16-20+25=21$.
+$b=7,c=2$: $49-14+4=39=3\cdot13$, $v_3=1$.
+$b=2,c=7$: $4-14+49=39$.
+$b=5, c=1$: hmm $5 \equiv 2, 1 \equiv 1$: $25-5+1=21$, $v_3=1$.
+
+Hmm, seems $v_3(b^2-bc+c^2)=1$ always when $b\equiv -c \pmod 3$ and both units? Let's verify generally: $c \equiv -b \pmod 3$. Then $b^2 - bc + c^2 \equiv b^2 + b^2 + b^2 = 3b^2 \pmod 3$... we need mod 9. Let $c = -b + 3t$. Then $b^2 - b(-b+3t) + (-b+3t)^2 = b^2 + b^2 - 3bt + b^2 - 6bt + 9t^2 = 3b^2 - 9bt + 9t^2 \equiv 3b^2 \pmod 9$. Since $b$ is a unit, $3b^2 \equiv 3 \cdot (1 \text{ or } 4 \text{ or } 7) \pmod 9$, and $3b^2 \not\equiv 0 \pmod 9$. So $v_3(b^2-bc+c^2) = 1$.
+
+So for units $b, c$ with $3 \mid b+c$: $v_3(b^3+c^3) = v_3(b+c) + 1$.
+
+Great, this is a clean structure. So the "$b^3+c^3$" part: the 3-adic valuation is $v_3(b+c)+1$ which can be any value $\ge 1$.
+
+Now, we need $a^3+b^3+c^3 \equiv 0 \pmod 3^7$.
+
+Let's organize by cases.
+
+Case 1: all three divisible by 3. Then $a=3x,b=3y,c=3z$ with $x,y,z \le 3^5$, need $3^4 \mid x^3+y^3+z^3$.
+
+Case 2: exactly two divisible by 3, say $b, c$ (and $a$ a unit). Then $a^3$ is a unit, and $b^3+c^3 \equiv 0 \pmod{27}$, so $a^3 + b^3+c^3$ is a unit mod 3... wait $a^3$ is coprime to 3 and $3^3 \mid b^3+c^3$ (since $b=3y$, $c=3z$, $b^3+c^3 = 27(y^3+z^3)$). So sum $\equiv a^3 \not\equiv 0 \pmod 3$. No solutions.
+
+Case 3: exactly one divisible by 3. Then $a$ unit (say), $b^3+c^3 = 27(y^3+z^3)$ where $b=3y, c=3z$. Need $3^7 \mid a^3 + 27(y^3+z^3)$. Then $a^3 \equiv -27(y^3+z^3) \pmod{3^7}$. Since $a^3$ is a unit, RHS must be a unit mod 3, but RHS $\equiv 0 \pmod{27}$... contradiction. So no solutions. Actually careful: we need $a^3 + 27(\cdots) \equiv 0 \pmod{3^7}$; since $27 \mid 27(y^3+z^3)$ and $3^7$ has $3^7$, we'd need $3 \mid a^3$, impossible. Right, no solutions.
+
+Hmm wait, but that's if exactly one is divisible by 3 â but we should also consider case where the divisible-by-3 one is any of the three; by symmetry same conclusion.
+
+Case 4: none divisible by 3. Shown impossible since sum of three units $\equiv$ nonzero mod 9? Let's recheck: units cubed are $\equiv \pm 1 \pmod 9$. Sum of three elements from $\{1,-1\}$: $\pm 1, \pm 3$. Mod 9, $3, 1, -1, -3$ â none $\equiv 0 \pmod 9$? $3 \not\equiv 0$, so indeed no solutions. Actually we need mod $3^7$ so mod 3 is enough: sum $\equiv \pm1\pm1\pm1 \pmod 3$ which is $\equiv 0$ possible? $\pm 1 \pm 1 \pm 1 \pmod 3$: $1+1+1=3\equiv 0$. Hmm so mod 3 it's possible. But mod 9 we showed sum $\in \{3, 10, 17, 24\}$, none divisible by 9. Correct, since $3,10,17,24$ mod 9 = 3,1,8,6. So no solutions in case 4.
+
+So all solutions have all three divisible by 3. Hence $N = \#\{(x,y,z): 1\le x,y,z\le 3^5, 3^4 \mid x^3+y^3+z^3\}$.
+
+Interesting. So define $F(k)$ = number of triples with $1\le x,y,z \le 3^k$ and $3^{k-1} \mid x^3+y^3+z^3$. Then $N = F(5)$ where $3^{5-1} = 3^4$. Good, consistent: our problem is $N = T(6, 7)$, and reducing gives $T(5,4) = F(5)$.
+
+Now compute $F(k)$: triples in $[1,3^k]^3$ with $x^3+y^3+z^3 \equiv 0 \pmod{3^{k-1}}$.
+
+By the analysis: all $x,y,z$ must be divisible by 3 (as shown, cases with units fail mod 9 â but wait, we need the modulus $3^{k-1}$; for $k-1 \ge 2$ the mod-9 argument applies. For $k \ge 3$, $3^{k-1} \ge 9$. Let's just handle small cases separately.)
+
+Hmm, so recursion: $F(k) = T(k-1, k-4)$ where the reduced problem is triples $\le 3^{k-1}$ with $3^{k-4} \mid$ sum. Hmm, the "excess" changes: originally range exponent $k$, modulus exponent $k-1$; after dividing by 3, range exponent $k-1$, modulus exponent $k-4$. So the gap grows by 2 each time. So we need a two-parameter family.
+
+Let's define $A(k, m) = \#\{(x,y,z) \in [1,3^k]^3 : 3^m \mid x^3+y^3+z^3\}$.
+
+We want $A(6,7)$.
+
+Reduction: as shown, all solutions require all three divisible by 3 (given $m \ge 2$ and... let's double check the cases).
+
+Case none divisible by 3: $x^3+y^3+z^3 \pmod 9 \in \{3,10,17,24\}$, none $\equiv 0 \pmod 9$. So if $m \ge 2$, no solutions. If $m \le 1$: need count of triples of units with sum $\equiv 0 \pmod 3$ â special.
+
+Case exactly one divisible by 3 (say $x$ unit, $y=3y', z=3z'$): need $3^m \mid x^3 + 27(y'^3+z'^3)$. If $m \ge 1$: then $3 \mid x^3$, impossible. So no solutions when $m\ge 1$.
+
+Case exactly two divisible by 3: $x$ unit, $y=3y',z=3z'$: sum $= x^3 + 27(y'^3+z'^3) \equiv x^3 \not\equiv 0 \pmod 3$. No solutions for $m \ge 1$.
+
+So for $m \ge 2$: $A(k,m) = A(k-1, m-3)$ (with the substitution $x=3x'$ etc., and range $x' \in [1, 3^{k-1}]$, condition $3^{m-3}$).
+
+Wait: $x^3+y^3+z^3 = 27(x'^3+y'^3+z'^3)$, condition $3^m \mid 27 S$ iff $3^{m-3} \mid S$. Yes. And $x' \le 3^k/3 = 3^{k-1}$. So $A(k,m) = A(k-1,m-3)$.
+
+We want $A(6,7) = A(5,4) = A(4,1) = A(3,-2)$. Hmm, $A(4,1)$: triples in $[1,81]^3$ with $3 \mid x^3+y^3+z^3$.
+
+Let's compute $A(4,1)$ directly: need $x^3+y^3+z^3 \equiv 0 \pmod 3$, i.e., $x+y+z \equiv 0 \pmod 3$ (since $x^3 \equiv x \pmod 3$).
+
+Number of triples in $[1,81]^3$ with $x+y+z \equiv 0 \pmod 3$: Since 81 is divisible by 3, each residue class mod 3 has exactly 27 elements. Count = $81^3/3 = 531441/3 = 177147$.
+
+Wait: number of triples with $x+y+z\equiv 0 \pmod 3$ = $81^3 \cdot (1/3) = 177147$. Since uniform distribution: for any $x,y$, exactly $1/3$ of $z$ values work. So $81 \cdot 81 \cdot 27 = 6561 \cdot 27 = 177147$.
+
+Then $A(6,7) = A(5,4) = A(4,1) = 177147$.
+
+Hmm, but wait â we need to double check the chain: $A(6,7) = A(5, 4)$ requires $m=7 \ge 2$: yes. $A(5,4) = A(4,1)$ requires $m = 4 \ge 2$: yes. $A(4,1)$: $m=1$, so we compute directly. Good.
+
+But hold on: is it right that all solutions require all three divisible by 3? Let's re-derive $A(4,1)$ carefully since $m=1$ only. For $m=1$: condition $3 \mid x^3+y^3+z^3 \iff x+y+z \equiv 0 \pmod 3$. That includes cases where none, one, two, three are divisible by 3. Fine, we computed directly. Good.
+
+So $N = 177147$. Hmm, but I recall the AIME answer being 132. Let's check: $177147 \mod 1000 = 147$. Hmm. Let me double check whether the answer to AIME 2016 II Problem 13 is 132. Let me recall: "Let N be the number of ordered triples of positive integers (a,b,c) such that a,b,c â¤ 3^6 and a^3+b^3+c^3 is a multiple of 3^7. Find the remainder when N is divided by 1000." I believe the answer is 132. Let me recompute more carefully â maybe my reduction is wrong.
+
+Hmm, let's re-examine. If all $a,b,c$ divisible by 3, we get $a^3+b^3+c^3 = 27(a'^3+b'^3+c'^3)$ with $a',b',c' \le 3^5$, need $3^4 \mid a'^3+b'^3+c'^3$. Then again all $a',b',c'$ must be divisible by 3 (since $m=4\ge2$), giving $81(a''^3+b''^3+c''^3)$, $a'',b'',c''\le 3^4$, need $3^1 \mid a''^3+b''^3+c''^3$, i.e., $a''+b''+c'' \equiv 0 \pmod 3$. Count: $3^4=81$ per variable, so $81^3/3 = 177147$.
+
+Hmm, so $N = 177147$, remainder 147. But let me double-check the claim that in case "none divisible by 3" there are no solutions, and more importantly re-examine whether the AIME answer is indeed 132.
+
+Let me reconsider. Actually I recall the answer 132 for a problem about $a^3+b^3+c^3$ divisible by $3^7$... Hmm. Let me search memory: AIME 2016 II Problem 13: "Let $N$ be the number of 5-digit numbers..."? No. Let me think: AIME 2016 I Problem 13: "Find the largest integer with the property that its digits..."? I'm not certain.
+
+Let me just carefully verify the computation independently with a different method, maybe small-case brute force logic.
+
+Let me directly test the structure with a small analog: count triples $(a,b,c)$ with $a,b,c \le 3^2 = 9$ and $3^3 = 27 \mid a^3+b^3+c^3$. By analogy: $A(2,3) = A(1,0)$ = number of triples in $[1,3]^3$ with everything... $m=0$ means condition always true, so $27$. Hmm, let's just brute force partially: We need $a^3+b^3+c^3 \equiv 0 \pmod{27}$, $a,b,c \in [1,9]$.
+
+Cubes mod 27: 
+1â1, 2â8, 3â0, 4â64=64-54=10, 5â125-108=17, 6â216=0 mod 27 (216=27*8), 7â343=343-324=19, 8â512=512-486=26, 9â729=0.
+So cubes mod 27: [1,8,0,10,17,0,19,26,0].
+
+Find triples summing to 0 mod 27. Let's think: The residues available: 1,8,0,10,17,0,19,26,0.
+Nonzero residues: 1 (from 1,4), 8 (from 2), 10 (from 4? wait let me redo).
+
+Let's list: a=1:1; a=2:8; a=3:0; a=4:10; a=5:17; a=6:0; a=7:19; a=8:26; a=9:0.
+
+So residue multiset: {1,8,0,10,17,0,19,26,0}.
+
+We need three (with repetition allowed, ordered) residues summing to 0 mod 27.
+
+Possible triples: Let's enumerate combos. Values: 1, 8, 10, 17, 19, 26 and 0 (three zeros: from 3,6,9).
+
+Sums to 0 mod 27:
+- 0+0+0 = 0 â. Count: 3^3 = 27 ordered triples.
+- 1 + ? + ? = 0: need pair summing to 26 mod 27: pairs from list: 1+8=9, 1+10=11, 1+17=18, 1+19=20, 1+26=27â¡0, 8+10=18, 8+17=25, 8+19=27â¡0, 8+26=34â¡7, 10+17=27â¡0, 10+19=29â¡2, 10+26=36â¡9, 17+19=36â¡9, 17+26=43â¡16, 19+26=45â¡18. Also 1+1=2, 8+8=16, 10+10=20, 17+17=34â¡7, 19+19=38â¡11, 26+26=52â¡25, and 0+x = x: 1,8,10,17,19,26.
+So pairs summing to 26: none found (we need pair sum â¡ 26 mod 27; from list of pair sums: 2,16,20,7,11,25,9,18,25,7,18,0,9,9,0,18,... let me be systematic.
+
+Pairs (unordered with repetition) and sums mod 27:
+1+1=2
+1+8=9
+1+10=11
+1+17=18
+1+19=20
+1+26=27â¡0
+8+8=16
+8+10=18
+8+17=25
+8+19=27â¡0
+8+26=34â¡7
+10+10=20
+10+17=27â¡0
+10+19=29â¡2
+10+26=36â¡9
+17+17=34â¡7
+17+19=36â¡9
+17+26=43â¡16
+19+19=38â¡11
+19+26=45â¡18
+26+26=52â¡25
+0+anything: 1,8,10,17,19,26
+
+Need 26: not present. So no triple with exactly one nonzero? Wait, I should be more careful: triple sum â¡ 0 mod 27. Let's enumerate all combinations of three residues (with multiplicity) summing to 0 mod 27.
+
+All possible sums: Let's list all combos of three from {0,1,8,10,17,19,26} (with repetition), where 0 has multiplicity 3 in terms of counting.
+
+Combos with three zeros: 0 â (count $3^3=27$ ordered).
+Combos with two zeros and one nonzero: need nonzero â¡ 0: none (nonzeros are 1,8,10,17,19,26).
+Combos with one zero and two nonzeros: need pair sum â¡ 0: pairs with sum â¡ 0 mod 27: (1,26), (8,19), (10,17). Count ordered: for (1,26): residue 1 comes from a=1 (1 value), residue 26 from a=8 (1 value): ordered pairs (1,26) and (26,1): 1*1 + 1*1 = 2 ordered pairs. Similarly (8,19): 8 from a=2 (1), 19 from a=7 (1): 2 ordered. (10,17): 10 from a=4, 17 from a=5: 2 ordered. And pairs with both equal: need 2r â¡ 0 mod 27 â r â¡ 0 mod 27 (since gcd(2,27)=1): no.
+So combos with one zero: 3 (choices of which position is zero) Ã ... wait: we need to count ordered triples. Choose position for the zero (3 ways), the zero value has 3 choices (3,6,9), then the two nonzero entries in the other two positions: ordered pairs summing to 0: 2+2+2 = 6 ordered pairs. Total: 3 Ã 3 Ã 6 = 54.
+
+Combos with no zeros: three nonzeros summing to 0 mod 27. Nonzero residues available with multiplicities: 1 (a=1: 1 value), 8 (a=2: 1), 10 (a=4: 1), 17 (a=5: 1), 19 (a=7: 1), 26 (a=8: 1).
+Enumerate unordered multisets of size 3 from {1,8,10,17,19,26} with sum â¡ 0 mod 27:
+- 1+1+1=3 â
+- 1+1+8=10 â
+- 1+1+10=12 â
+- 1+1+17=19 â
+- 1+1+19=21 â
+- 1+1+26=28â¡1 â
+- 1+8+8=17 â
+- 1+8+10=19 â
+- 1+8+17=26 â
+- 1+8+19=28â¡1 â
+- 1+8+26=35â¡8 â
+- 1+10+10=21 â
+- 1+10+17=28â¡1 â
+- 1+10+19=30â¡3 â
+- 1+10+26=37â¡10 â
+- 1+17+17=35â¡8 â
+- 1+17+19=37â¡10 â
+- 1+17+26=44â¡17 â
+- 1+19+19=39â¡12 â
+- 1+19+26=46â¡19 â
+- 1+26+26=53â¡26 â
+- 8+8+8=24 â
+- 8+8+10=26 â
+- 8+8+17=33â¡6 â
+- 8+8+19=35â¡8 â
+- 8+8+26=42â¡15 â
+- 8+10+10=28â¡1 â
+- 8+10+17=35â¡8 â
+- 8+10+19=37â¡10 â
+- 8+10+26=44â¡17 â
+- 8+17+17=42â¡15 â
+- 8+17+19=44â¡17 â
+- 8+17+26=51â¡24 â
+- 8+19+19=46â¡19 â
+- 8+19+26=53â¡26 â
+- 8+26+26=60â¡6 â
+- 10+10+10=30â¡3 â
+- 10+10+17=37â¡10 â
+- 10+10+19=39â¡12 â
+- 10+10+26=46â¡19 â
+- 10+17+17=44â¡17 â
+- 10+17+19=46â¡19 â
+- 10+17+26=53â¡26 â
+- 10+19+19=48â¡21 â
+- 10+19+26=55â¡1 â
+- 10+26+26=62â¡8 â
+- 17+17+17=51â¡24 â
+- 17+17+19=53â¡26 â
+- 17+17+26=60â¡6 â
+- 17+19+19=55â¡1 â
+- 17+19+26=62â¡8 â
+- 17+26+26=69â¡15 â
+- 19+19+19=57â¡3 â
+- 19+19+26=64â¡10 â
+- 19+26+26=71â¡17 â
+- 26+26+26=78â¡0 â!
+
+So (26,26,26): a=b=c=8: $8^3 \cdot 3 = 512 \cdot 3 = 1536$. $1536 / 27 = 56.9$, hmm let's check: $8^3 = 512$, $512 = 27\cdot18 + 26$, so $512 \equiv 26$. Sum $3 \times 512 = 1536 = 27 \cdot 56 + 24$? $27 \times 56 = 1512$, $1536-1512 = 24$. So not divisible. Hmm, so I made an arithmetic error: $26 \times 3 = 78$, $78 - 54 = 24$, so $78 \equiv 24 \pmod{27}$, not 0. Let me recompute: $78 = 2\cdot27 + 24 = 54+24$. Yes, 24. I erred.
+
+So no solutions with no zeros. Total: $27 + 54 = 81$.
+
+Now compare with formula: $A(2,3)$ where range $3^2=9$ and modulus $3^3=27$. My formula says $A(2,3) = A(1,0)$. But $A(1,0)$ = all triples in $[1,3]^3$ = 27, since $3^0=1$ divides everything. That gives 27, but brute force gives 81. Contradiction! So my reduction must be wrong somewhere.
+
+Let me recheck: The reduction says for $m \ge 2$, all of $x,y,z$ must be divisible by 3, so $A(k,m) = A(k-1, m-3)$. With $k=2, m=3$: all of $x,y,z$ divisible by 3, so $x,y,z \in \{3,6,9\}$, i.e., $x'=x/3 \in \{1,2,3\}$, need $3^0 \mid$ anything: $A(1,0) = 27$. And brute force found 81 solutions. Let's find them: the ones with one zero: e.g., $a=1,b=1,c=5$: $1+1+125 = 127$; $127 = 27\cdot4 + 19$. Not divisible. Hmm, let me recheck: I claimed pairs (1,26) with one zero: e.g., residues 0 (from a=3), 1 (a=1), 26 (a=8): sum $= 27 \equiv 0$ â. So $(3, 1, 8)$: $27 + 1 + 512 = 540 = 27 \cdot 20$ â. Yes divisible.
+
+So indeed there are solutions where not all are divisible by 3, e.g., $(3,1,8)$: $a=3$ divisible, $b=1, c=8$ not divisible. In this case, exactly one divisible by 3 â and I claimed no solutions in that case for $m \ge 1$! Let's see: $x$ unit ($=1$), and $y=3, z=...$ wait in my case analysis I said "exactly two divisible by 3" gives $x^3 + 27(\ldots)$, and "exactly one divisible by 3" gives $x$ unit plus two others... Hmm, in the example $(3,1,8)$: two units ($1$ and $8$) and one divisible by 3 ($3$). So exactly one divisible by 3. Then sum $= 27 \cdot 1^3 + 1^3 + 8^3$? No: $a = 3$, so $a^3 = 27$. $b=1, c=8$ are units. Sum $= 27 + 1 + 512 = 540$. $540/27 = 20$ â.
+
+My earlier claim: "Case 3: exactly one divisible by 3. Then $a$ unit, $b=3y, c=3z$" â no wait, I mixed up. If exactly one is divisible by 3, then the other two are units. So sum $= 27y^3 + b^3 + c^3$ where $b,c$ units. I incorrectly wrote $b^3+c^3 = 27(y^3+z^3)$ which is the case where both are divisible by 3. Let me redo.
+
+Correct case analysis for $3^m \mid a^3+b^3+c^3$, $m \ge 2$:
+
+- All units: sum mod 9 â {3,10,17,24}, never 0 mod 9 â no solutions for $m\ge 2$.
+- Exactly one divisible by 3 (say $a = 3y$): sum $= 27y^3 + b^3 + c^3$ where $b, c$ units. Need $9 \mid b^3+c^3$ (since $m \ge 2$ and $27 \mid 27y^3$): $b^3 + c^3 \equiv \pm1 \pm 1 \pmod 9$, so need $b^3 \equiv -c^3 \pmod 9$, i.e., $b \equiv -c \pmod 3$. Then $v_3(b^3+c^3) = v_3(b+c)+1$ as derived. This is a valid case! I made an error before.
+- Exactly two divisible by 3 (say $b=3y, c=3z$, $a$ unit): sum $= a^3 + 27(y^3+z^3)$; need $3 \mid a^3$: impossible. No solutions.
+- All divisible by 3: $a=3x$ etc., reduces to $3^{m-3} \mid x^3+y^3+z^3$.
+
+OK so I need to redo. Good thing I checked with brute force.
+
+Now let's carefully count for the original problem: $A(6,7)$: $a,b,c \in [1, 3^6]$, $3^7 \mid a^3+b^3+c^3$.
+
+Let me define things carefully. Since the structure involves $v_3(b+c)$ for unit pairs, let's set up a general count.
+
+Approach: Let $n = 3^k$ (range). For units $b, c$ in $[1, 3^k]$: number of pairs with $3 \mid b+c$? Since $b+c \equiv 0 \pmod 3$ and $b,c$ units: For each unit $b$, $c \equiv -b \pmod 3$; number of $c \in [1,3^k]$ with $c \equiv -b \pmod 3$ is $3^{k-1}$ (for $k \ge 1$). So pairs: $\phi(3^k) \cdot 3^{k-1} = 2 \cdot 3^k \cdot 3^{k-1}$.
+
+Hmm, this is getting into a detailed count. Let's think about it more cleverly.
+
+Alternative cleaner approach: Use the substitution based on $v_3(b+c)$.
+
+Actually, maybe a cleaner reformulation: Note that $a^3+b^3+c^3$... Hmm.
+
+Let me think about the structure of the problem: we need to count triples in $[1,3^6]^3$ with $3^7 \mid a^3+b^3+c^3$.
+
+Let's think about it as follows. Case all three divisible by 3: contributes $A(5, 4)$ where $A(k,m) = \#\{$triples in $[1,3^k]^3: 3^m \mid \text{sum}\}$.
+
+Case exactly one divisible by 3: say $a = 3y$ with $y \in [1, 3^5]$, and $b, c$ units in $[1,3^6]$ with $3 \mid b+c$ (needed for $9 \mid b^3+c^3$). Then need $3^7 \mid 27y^3 + b^3+c^3$, i.e., $3^4 \mid y^3 + (b^3+c^3)/27$. Hmm, but $(b^3+c^3)/27$ â careful: $v_3(b^3+c^3) = v_3(b+c)+1$, so $(b^3+c^3)/27$ is an integer only if $v_3(b^3+c^3) \ge 3$, which requires $v_3(b+c) \ge 2$. Hmm, so the condition $3^7 \mid 27y^3 + (b^3+c^3)$: since $v_3(b^3+c^3) = v_3(b+c)+1 = s+1$ where $s = v_3(b+c) \ge 1$.
+
+We need $27 y^3 + (b^3+c^3) \equiv 0 \pmod{3^7}$.
+
+Let me denote $P = b^3+c^3$ with $v_3(P) = s+1$.
+
+If $s+1 < 3$, i.e., $s = 1$: then $v_3(27y^3 + P) = \min(3, 2) = 2 < 7$. No solution.
+If $s+1 \ge 3$: then both terms divisible by 27; need $3^4 \mid 9y^3 \cdot 3 ... $ hmm: $27y^3 + P = 27(y^3 + P/27)$; need $3^4 \mid y^3 + P/27$ where $v_3(P/27) = s - 2$.
+
+Hmm, so we need a count involving $v_3(b+c)$ distribution. Getting complicated but doable.
+
+Alternatively, maybe there's a slicker way. Let's think about the general problem: count triples $(a,b,c) \in [1,3^k]^3$ with $v_3(a^3+b^3+c^3) \ge m$.
+
+Hmm, maybe a generating-function / character sum approach? Or maybe just carefully organize.
+
+Alternative idea: Use the parametrization: for each pair $(a,b)$ with... hmm.
+
+Let's think about a cleverer reformulation. Since we need divisibility by high powers of 3, and cubes: note that $x \mapsto x^3$ mod $3^n$: the map on units: $x^3$ where $x$ unit. The cube map on $(\mathbb{Z}/3^n)^*$: the group has order $2 \cdot 3^{n-1}$; cubes form subgroup of index 3 (since $3 \mid$ ... hmm, the 3-part of the group has order $3^{n-1}$, so cubes: $x^3$ ranges over subgroup of index 3 in the 3-part, times $\{\pm 1\}$).
+
+Alternative: Let's parametrize using the "3-adic" structure: For a unit $u$, $u^3 \equiv$ ... Let's think about what values $u^3$ takes mod $3^7$: The image is the subgroup $C$ of index 3 in $(\mathbb{Z}/3^7)^*$ (order $2\cdot 3^6$, so image has order $2 \cdot 3^4$), each value attained by 3 elements $u$ (times... hmm, the kernel of cubing has size 3: $u^3 \equiv 1 \pmod{3^7}$ iff $u \equiv$ cube root of unity... The kernel: solutions to $u^3=1$ in $(\mathbb{Z}/3^7)^*$: the 3-part gives 3 solutions, times the 2-part: $u^3 = 1$ requires $u$'s order divides 3, so $u$ in 3-part of order dividing 3: 3 solutions. So kernel size 3.)
+
+Hmm. Let's think about the sum condition mod 3 and mod 9 first, then handle lifts.
+
+Perhaps a cleaner approach: recursive counting with a two-parameter function but with careful handling of the "one divisible by 3" case.
+
+Let me define more general: $B(k, m) = \#\{(a,b,c) \in [1,3^k]^3 : v_3(a^3+b^3+c^3) \ge m\}$. We want $B(6,7)$.
+
+Decomposition:
+1. All three divisible by 3: $a=3a', b=3b', c=3c'$, $a',b',c' \in [1,3^{k-1}]$, sum $= 27S'$ where $S' = a'^3+b'^3+c'^3$; condition $v_3(S') \ge m-3$. Count $= B(k-1, m-3)$.
+
+2. Exactly two divisible by 3: sum $\equiv$ unit mod 3 â $v_3 = 0$. Contributes 0 when $m \ge 1$.
+
+3. Exactly one divisible by 3: $a$ unit, $b,c$ units, and $3 \mid b+c$ required for $m \ge 2$. Then need $v_3(a^3 + b^3+c^3) \ge m$.
+
+4. None divisible by 3: $v_3 \le 1 < m$ for $m \ge 2$: contributes 0.
+
+So for $m \ge 2$:
+$B(k,m) = B(k-1, m-3) + R(k,m)$
+where $R(k,m) = \#\{(a,b,c): a \in [1,3^k] \text{ unit}, b,c \in [1,3^k] \text{ units}, 3\mid b+c, v_3(a^3+b^3+c^3)\ge m\}$, and there are 3 choices of which variable is the divisible-by-3 one (times symmetric count). Hmm wait, careful: in case 3, the divisible-by-3 one could be $a$, $b$, or $c$. Let me define $R$ for the case "$a$ divisible by 3, $b,c$ units", then multiply by 3.
+
+Let me re-set: Case 3 count $= 3 \cdot \#\{(x, b, c) : x \in [1, 3^{k-1}], b,c \text{ units in } [1,3^k], 3 \mid b+c, v_3(27x^3 + b^3+c^3) \ge m\}$.
+
+Now let's understand $b^3+c^3$ for units $b,c$ with $3\mid b+c$. We have $b^3+c^3 = (b+c)(b^2-bc+c^2)$ with $v_3(b^2-bc+c^2)=1$.
+
+So $v_3(b^3+c^3) = v_3(b+c) + 1$.
+
+We need $v_3(27x^3 + P) \ge m$ where $v_3(P) = s+1$, $s = v_3(b+c)$.
+
+For $m \ge 4$: need $v_3(P) \ge 3$ i.e. $s \ge 2$, and then $27x^3 + P = 27(x^3 + P/27)$ with $v_3(P/27) = s-2$. Need $v_3(x^3 + P/27) \ge m - 3$.
+
+Hmm. This still requires knowing $P/27$ mod powers of 3.
+
+Maybe there's a better structural insight: perhaps the map $(b,c) \mapsto (b^3+c^3)/27$ or something is nicely distributed.
+
+Alternative approach: think of the whole thing as counting solutions to $a^3+b^3+c^3 \equiv 0 \pmod{3^7}$ via a "Hensel/lifting" style recursion where we count solutions mod $3^n$ and relate.
+
+Alternatively: use the substitution $b = -a + 3t$? Hmm, since we need... no.
+
+Hmm, let's consider a cleaner idea: Since $3 \mid a+b+c$? Not necessarily.
+
+Let's think again. We need $a^3+b^3+c^3 \equiv 0 \pmod{3^7}$. 
+
+Idea: Use the identity/factorization approach with substitution $c = -a-b+d$? Hmm.
+
+Alternative idea: Use the theory of counting solutions to $x^3+y^3+z^3 = 0$ type congruences via the structure of $\mathbb{Z}_3$. Since cubes in $\mathbb{Z}_3$... Let's think about the 3-adic valuation constraints:
+
+Suppose $a, b, c$ all units with $v_3(a^3+b^3+c^3) \ge 2$. Then mod 9: $a^3 \equiv \epsilon_a$, etc., with $\epsilon \in \{1,8\}$; sum $\equiv 0 \pmod 9$ requires $\epsilon_a + \epsilon_b + \epsilon_c \equiv 0 \pmod 9$, i.e., sum $= 3$ or ... we computed possible sums $3, 10, 17, 24$ â none $\equiv 0 \bmod 9$? $3,10,17,24$: mod 9 gives 3,1,8,6. So indeed no solutions. So at least one of them must be divisible by 3.
+
+Wait, but that contradicts... in case 3 above we had one divisible by 3 and two units. Fine.
+
+So: exactly one divisible by 3 (mod 3 at least), and the other two units $b,c$ with $3 \mid b+c$.
+
+Let's now parametrize: $a = 3x$, $b, c$ units with $b + c = 3w$ where $w$ is... Since $3 \mid b+c$, write $b+c = 3w$. Then $b^3+c^3 = (b+c)^3 - 3bc(b+c) = 27w^3 - 9bcw$. Hmm: $(b+c)^3 = b^3+c^3+3bc(b+c)$, so $b^3+c^3 = (b+c)^3 - 3bc(b+c) = 27w^3 - 3bc \cdot 3w = 27w^3 - 9bcw$.
+
+So $a^3+b^3+c^3 = 27x^3 + 27w^3 - 9bcw = 27x^3 + 27w^3 - 9bcw$.
+
+Need $3^7 \mid 27x^3+27w^3 - 9bcw$, i.e., $3^4 \mid 3x^3 + 3w^3 - bcw$.
+
+Hmm interesting. Now, $bc$: since $b,c$ units, $bc$ is a unit. So $3^4 \mid 3(x^3+w^3) - bcw$. This requires $3 \mid bcw$, hence $3 \mid w$ (since $b,c$ units). So $3 \mid w$, i.e., $9 \mid b+c$, i.e., $s \ge 2$ consistent with before.
+
+Let $w = 3u$: then $3(x^3 + 27u^3) - 9bcu \equiv 0 \pmod{81}$ â $3x^3 + 81u^3 - 9bcu \equiv 0 \pmod{81}$ â $3x^3 - 9bcu \equiv 0 \pmod{81}$ â $x^3 - 3bcu \equiv 0 \pmod{27}$.
+
+So conditions: $3 \mid w$ (i.e., $b + c \equiv 0 \pmod 9$), and $x^3 \equiv 3bcu \pmod{27}$ where $w = 3u$, i.e., $u = (b+c)/9$.
+
+Since $3 \mid 3bcu$, we need $x^3 \equiv 0 \pmod 3$, so $3 \mid x$! Wait: $x^3 \equiv 3bcu \pmod{27}$ implies $3 \mid x^3$ hence $3 \mid x$.
+
+Hmm, so $a = 3x$ with $3 \mid x$, i.e., $9 \mid a$. Interesting. Let's double check with a potential example. Let's find a solution to $3^7 \mid a^3+b^3+c^3$ with exactly one of them divisible by 3, to sanity check the structure. Let's think: $a = 3x$, $x$ divisible by 3 â $27 \mid a$. And $b+c \equiv 0 \pmod 9$.
+
+Hmm, let's test: try $b = 1$, $c = 8$ ($b+c=9$), then $u = 1$. Need $x^3 \equiv 3 \cdot 8 \cdot 1 = 24 \pmod{27}$. $x$ divisible by 3: $x = 3y$: $x^3 = 27y^3 \equiv 0 \pmod{27}$, but need $\equiv 24$: impossible. So no solution with $b=1,c=8$? Let's verify directly: $a^3 + 1 + 512 = a^3 + 513$. $513 = 27 \cdot 19$. So need $27 \cdot 19 + a^3 \equiv 0 \pmod{3^7}$: $v_3(513) = 3$ (since $19$ coprime), and $a^3$: if $9 \mid a$ then $v_3(a^3) \ge 6$. Sum has $v_3 = 3 < 7$. If $3\|a$ (i.e. $a=3y$, $3\nmid y$): $v_3(a^3)=3$, sum $= 27(y^3 + 19)$, $y^3+19$: $y^3 \equiv \pm 1 \pmod 3$, $19 \equiv 1 \pmod 3$, so $y^3 + 19 \equiv \pm 1 + 1$: if $y \equiv 1$: $2$, not divisible; if $y \equiv 2$: $8 + 19 = 27$, divisible! So $y \equiv 2 \pmod 3$ gives $v_3 \ge 4$. Hmm, so let's be careful: I need to redo the analysis; I think I made an error.
+
+Let me redo: $a^3 + b^3 + c^3$ with $a = 3x$, $b + c = 3w$:
+$b^3 + c^3 = 27w^3 - 9bcw$.
+
+Check with $b=1, c=8$: $w = 3$, $bc = 8$. $27 \cdot 27 - 9\cdot 8 \cdot 3 = 729 - 216 = 513$ â. Good.
+
+$a^3 = 27x^3$. Total: $27x^3 + 27w^3 - 9bcw = 27(x^3 + w^3) - 9bcw = 9[3(x^3+w^3) - bcw]$.
+
+Need $3^7 \mid$ this, i.e., $3^4 \mid 3(x^3+w^3) - bcw$.
+
+With $w=3$: $3(x^3 + 27) - 24 \cdot ... $ wait $bcw = 8 \cdot 3 = 24$. So need $81 \mid 3x^3 + 81 - 24$, i.e., $81 \mid 3x^3 + 57$, i.e., $27 \mid x^3 + 19$. Since $19 \equiv 1 \pmod 3$... $x^3 + 19 \equiv 0 \pmod{27}$: need $x^3 \equiv -19 \equiv 8 \pmod{27}$. $x = 2$: $8$ â. So $x=2$ works: $a = 6$. Check: $6^3 + 1 + 512 = 216 + 513 = 729 = 3^6$. Not $3^7$. Hmm, but we need $81 \mid 3x^3+57$: $3\cdot 8 + 57 = 24+57 = 81$ â. So $9 \cdot 81 = 729$, $v_3 = 6 < 7$. 
+
+Ah I see the error: $9[3(x^3+w^3) - bcw]$ needs $3^7 \mid$, so need $3^4 \mid 3(x^3+w^3)-bcw$. With $x=2, w=3, bc=8$: $3(8+27) - 24 = 105-24 = 81$. $81$ is divisible by $81$ â, so $9 \cdot 81 = 729$, which has $v_3 = 6$. But $9 \cdot 81 = 3^2 \cdot 3^4 = 3^6$. Right, so total $v_3 = 2 + 4 = 6$, not 7. I need $v_3 \ge 7$, so need $3^5 \mid 3(x^3+w^3)-bcw$?? No wait: $3^7 \mid 9 \cdot Q$ iff $3^5 \mid Q$. Since $9 = 3^2$, $3^7/3^2 = 3^5$. I made an arithmetic slip: should be $3^5 \mid 3(x^3+w^3) - bcw$, not $3^4$.
+
+Let me redo carefully. Original: need $3^7 \mid 27(x^3+w^3) - 9bcw = 9[3(x^3+w^3) - bcw]$. So need $3^5 \mid 3(x^3+w^3) - bcw$.
+
+Since $bc$ is a unit: need $3 \mid w$. Write $w = 3u$: $3(x^3 + 27u^3) - 3bcu = 3[x^3 + 27u^3 - bcu]$. Need $3^5 \mid 3[\ldots]$, i.e., $3^4 \mid x^3 + 27u^3 - bcu$.
+
+So need $x^3 - bcu \equiv 0 \pmod 3$ at least (mod 3: $x^3 - bcu \equiv 0$), and then more.
+
+Hmm OK so this isn't as clean. Let's take yet another approach.
+
+Maybe the cleanest approach: brute-force-ish counting with careful bookkeeping, or find a smarter recursive structure.
+
+Let's think about it as follows. We want to count triples $(a,b,c) \in [1,3^6]^3$ with $3^7 \mid a^3+b^3+c^3$.
+
+Observation: The condition depends on residues mod $3^7$ but the range is mod $3^6$ â each residue mod $3^6$ appears once, and residues mod $3^7$: the value $a^3$ mod $3^7$ depends on $a$ mod $3^7$, but $a$ ranges over $[1,3^6]$. Hmm, so we can't directly use residue classes mod $3^7$.
+
+Alternatively: Let's think about the "lifting" structure: count solutions mod $3^7$ of the equation, but restricted to representatives in $[1,3^6]$. Hmm.
+
+Alternative approach: Let's directly use the structure: we know at least one variable is divisible by 3, and not exactly two. Let's think about which cases are possible more carefully with a full valuation analysis.
+
+Let $s_a = v_3(a)$ etc.
+
+Case (i): all three divisible by 3 â contributes $B(5,4)$ (with $k=6, m=7$: $B(k,m) = B(k-1,m-3)$ for the all-divisible case).
+
+Case (ii): exactly two divisible by 3 â impossible ($v_3 = 0$).
+
+Case (iii): exactly one divisible by 3, say $a$: need $9 \mid b^3+c^3$ where $b,c$ units â $3 \mid b+c$; and then need $3^7 \mid a^3+b^3+c^3$.
+
+Case (iv): none divisible by 3 â impossible (mod 9 argument).
+
+Let's now handle case (iii) carefully. Set $a = 3x$ ($x \in [1, 3^5]$), $b, c$ units in $[1,3^6]$ with $b + c \equiv 0 \pmod 3$.
+
+We need $3^7 \mid 27x^3 + b^3 + c^3$.
+
+Let $P = b^3+c^3$. We know $v_3(P) = v_3(b+c) + 1$.
+
+Sub-case (iii-a): $v_3(b+c) = 1$: $v_3(P) = 2$, then $v_3(27x^3 + P) = 2 < 7$. No solutions.
+
+Sub-case (iii-b): $v_3(b+c) = s \ge 2$: $v_3(P) = s+1 \ge 3$.
+
+Then $27x^3 + P = 27\left(x^3 + \frac{P}{27}\right)$ where $v_3(P/27) = s - 2$.
+
+Need $3^4 \mid x^3 + P/27$.
+
+Hmm, so we need to understand $P/27 \bmod 81$ in terms of $b, c$.
+
+Let's use the earlier identity: $P = 27w^3 - 9bcw$ with $w = (b+c)/3$. With $s = v_3(b+c) \ge 2$: $9 \mid b+c$, so $3 \mid w$, $w = 3u$ where $u = (b+c)/9$.
+
+$P = 27 \cdot 27u^3 - 9bc \cdot 3u = 729u^3 - 27bcu = 27(27u^3 - bcu)$.
+
+So $P/27 = 27u^3 - bcu$. Need $3^4 \mid x^3 + 27u^3 - bcu$, i.e., $x^3 - bcu \equiv 0 \pmod{81}$ (since $27u^3$ â hmm, careful, we need mod 81: $x^3 + 27u^3 - bcu \equiv 0 \pmod{81}$).
+
+Hmm, so the condition is: $x^3 + 27u^3 \equiv bcu \pmod{81}$ where $u = (b+c)/9$, $x = a/3$, and $a = 3x$ with $x \in [1,3^5]$, $b,c$ units in $[1,3^6]$.
+
+This still looks messy. Let's think about whether there's a cleaner way to think about the whole problem.
+
+Alternative approach: Think of counting via a "3-adic analytic" heuristic: the number of solutions should be roughly $(3^6)^3 / 3^7 = 3^{18-7} = 3^{11} = 177147$. Interesting â that matches my earlier (wrong) answer. Hmm! And indeed, the AIME answer might be 132... Let's see: $177147 \mod 1000 = 147$. Hmm, but if the "expected" count is $3^{11}$, then the answer 147 would come from an exact count being $3^{11}$. But we found that the naive count includes impossible configurations... but the count of solutions mod $3^7$ over all residues would be...
+
+Hmm, wait. Let's reconsider. Actually let's reconsider: maybe the count is exactly $3^{11}$ after all, but via a different route (the possible configurations might have the same total count). Let's carefully compute.
+
+Let's compute the number of solutions $(a,b,c) \in [1,3^6]^3$ with $3^7 \mid a^3+b^3+c^3$.
+
+Let me set up a cleaner framework. Note that $[1,3^6]$ is a complete set of residues mod $3^6$. Hmm, but the condition is mod $3^7$.
+
+Alternative: think of $a$ ranging over $[1,3^6]$; for the condition mod $3^7$ we might want to consider $a$ mod $3^7$... but each $a$ is just one residue mod $3^7$ too (since $3^6 < 3^7$, and $a \in [1,3^6]$ so $a$ is a specific residue). So the count is a genuine count of triples in a box, not a count weighted by lifts.
+
+OK here's another thought. Let's consider the map $\rho: [1,3^6] \to \mathbb{Z}/3^7$? Not helpful.
+
+Let's try yet another approach: direct computation using the structure of the problem in a recursive way but with well-chosen parameters.
+
+Define $F(k, m)$ = number of triples $(a,b,c) \in [1,3^k]^3$ with $v_3(a^3+b^3+c^3) \ge m$. We want $F(6,7)$.
+
+We showed: $F(k,m) = F(k-1,m-3) + 3G(k,m)$ for $m \ge 2$ where 
+$G(k,m) = \#\{(x,b,c) : x \in [1,3^{k-1}], b,c \in [1,3^k] \text{ units}, v_3(27x^3 + b^3+c^3) \ge m\}$ â note here automatically $3 \mid b+c$ is needed for $m\ge2$.
+
+Hmm, and within $G$, we can split by $v_3(b+c)$.
+
+Alternatively, maybe there's a neat bijection/structure: Let's consider the substitution for the "two units with $3 \mid b+c$" case: $b$ free unit, $c \equiv -b \pmod 3$.
+
+Let me try to compute $G(k,7)$ directly via a different decomposition: parametrize by $b$ and $c$ with $b+c = 3w$.
+
+Alternatively, let's think about the problem in terms of $\mathbb{Z}_3$ and use a cleaner algebraic identity.
+
+We want $v_3(a^3+b^3+c^3) \ge 7$.
+
+Hmm, here's an idea: use the substitution to reduce to a "two-variable" problem. For fixed $a, b$, we need $c^3 \equiv -(a^3+b^3) \pmod{3^7}$. The number of $c \in [1,3^6]$ with $c^3 \equiv T \pmod{3^7}$ for given $T$: if $v_3(T) = t$, then $c^3 \equiv T$ requires... Let's think: $c = 3^t c'$? Let's analyze: we need $c^3 \equiv T \pmod{3^7}$ where $v_3(T) = t < 7$ (assume $t \le 6$; if $T \equiv 0 \bmod 3^7$ then any $c$ divisible by $3^3$... hmm).
+
+Let's think about the structure of cubes mod $3^7$ and counting $c \in [1, 3^6]$ with $c^3 \equiv T \pmod{3^7}$.
+
+Note $c \in [1,3^6]$. Write $c = 3^j d$ with $d$ unit. Then $c^3 = 3^{3j} d^3$. For $c^3 \equiv T \pmod {3^7}$ with $v_3(T) = t$: we need $3j = t$ and $d^3 \equiv T/3^t \pmod{3^{7-t}}$. Hmm, more precisely, $v_3(c^3) = 3j$ must equal $t$ (if $t < 7$). Then need $d^3 \equiv T/3^t \pmod{3^{7-3j}} = \pmod{3^{7-t}}$.
+
+So the count of $c \in [1,3^6]$ with $c^3 \equiv T \pmod{3^7}$, $v_3(T) = t < 7$:
+- If $3 \nmid t$: 0 solutions.
+- If $t = 3j$, $j \ge 0$: need to count $d$ with $3^j d \in [1,3^6]$, $d$ unit, and $d^3 \equiv T' \pmod{3^{7-3j}}$ where $T' = T/3^t$ is a unit.
+
+Hmm, this requires knowing how many unit $d$ in a range satisfy $d^3 \equiv T'$ mod $3^n$. That's a cube-root counting problem: the cubing map on $(\mathbb{Z}/3^n)^*$ has image of index 3, kernel of size 3. So for a given unit $T'$ mod $3^n$: if $T'$ is a cube mod $3^n$, there are 3 solutions $d$ mod $3^n$; else 0. And the range $[1,3^6]$ with $3^j d$ constraint: $d \in [1, 3^{6-j}]$, which is a complete residue system mod $3^{6-j}$. Hmm, so we need $d$ in a complete residue system mod $3^{6-j}$ satisfying a congruence mod $3^{7-3j}$. Note $7-3j$ vs $6-j$: for $j=0$: $d$ mod $3^6$ complete system, condition mod $3^7$: each residue mod $3^6$ lifts to 3 residues mod $3^7$, so count = 3 Ã (number of solutions mod $3^6$). Hmm, this is getting complicated but might be systematic. However, the "is $T'$ a cube mod $3^n$" condition is itself subtle.
+
+Let me step back and think about the cleanest approach, perhaps computational but organized.
+
+Perhaps the cleanest: Use the structure theorem for cubes mod powers of 3 and count via "the sum of three cubes" condition.
+
+Alternatively: maybe I recall the intended solution: The answer to this AIME problem is 132, and $N = 3^{11} + \ldots$? Let's see: what $N$ gives remainder 132? Hmm, $N \equiv 132 \pmod{1000}$.
+
+Hmm, let me look at this from the answer's perspective. If the intended solution is: all of $a,b,c$ divisible by 3 leads to... Let's reconsider. Actually maybe the intended solution has a clever trick: since we need $3^7 \mid a^3+b^3+c^3$ and there are $3^6$ choices each... 
+
+Let me just carefully do the count. I'll organize the count by the valuations.
+
+Setting: $a, b, c \in [1, 3^6]$. Condition: $v_3(a^3+b^3+c^3) \ge 7$.
+
+Case A: all divisible by 3. Then $a=3a_1,b=3b_1,c=3c_1$, $a_1,b_1,c_1 \in [1,3^5]$, condition: $v_3(a_1^3+b_1^3+c_1^3) \ge 4$. Count = $F(5,4)$.
+
+Case B: exactly two divisible by 3: count 0.
+
+Case C: exactly one divisible by 3 (3 ways by symmetry): count $3 \cdot G$ where $G = \#\{(a_1, b, c): a_1 \in [1,3^5], b,c \in [1,3^6]$ units, $v_3(27a_1^3 + b^3+c^3) \ge 7\}$.
+
+Case D: none divisible by 3: count 0.
+
+Let's compute $F(5,4)$ recursively: $F(5,4) = F(4,1) + 3 G(4,4)$.
+
+And $F(4,1)$: triples in $[1,3^4]^3$ with $v_3(a^3+b^3+c^3) \ge 1$, i.e., $3 \mid a+b+c$ (since $x^3\equiv x \bmod 3$). Count: for $a,b$ arbitrary in $[1,81]$, $c$ has $27$ valid choices: $81 \cdot 81 \cdot 27 = 177147 = 3^{11}$.
+
+Hmm nice, so $F(4,1) = 3^{11} = 177147$.
+
+And $G(4,4)$: $a_1 \in [1, 3^3] = [1,27]$, $b,c \in [1,81]$ units, $v_3(27a_1^3+b^3+c^3)\ge 4$.
+
+And $G(6,7)$: $a_1 \in [1,3^5]$, $b,c \in [1,3^6]$ units, $v_3(27a_1^3 + b^3+c^3) \ge 7$.
+
+Hmm, so we need general $G(k, m)$: $a_1 \in [1,3^{k-1}]$, $b, c$ units in $[1,3^k]$, $v_3(27a_1^3+b^3+c^3)\ge m$.
+
+From the earlier analysis with $w = (b+c)/3$, $u = (b+c)/9$ (requires $9 \mid b+c$ for solutions with $m \ge 4$... let's verify): We had condition $v_3(27x^3 + P) \ge m$ where $P = b^3+c^3$, $v_3(P) = v_3(b+c)+1$. For $m \ge 4$: need $v_3(P) \ge 3$? Actually $v_3(27x^3+P) \ge m \ge 4$ requires $v_3(P) \ge 3$ if $v_3(P) < 3$... precisely: if $v_3(P) \le 2$ then $v_3(27x^3+P) = v_3(P) \le 2 < 4$. So need $v_3(P) \ge 3$, i.e., $v_3(b+c)\ge 2$, i.e., $9 \mid b+c$.
+
+Then, with $w = (b+c)/3 = 3u$, $u = (b+c)/9$:
+$27x^3 + P = 27x^3 + 729u^3 - 27bcu = 27(x^3 + 27u^3 - bcu)$.
+Condition $v_3 \ge m$: need $v_3(x^3 + 27u^3 - bcu) \ge m - 3$.
+
+So $G(k,m) = \#\{(x,b,c) : x \in [1,3^{k-1}], b,c$ units in $[1,3^k]$, $9 \mid b+c$, $v_3(x^3 + 27u^3 - bcu) \ge m-3\}$ where $u = (b+c)/9$.
+
+Hmm. Let's simplify: we need $x^3 - bcu + 27u^3 \equiv 0 \pmod{3^{m-3}}$.
+
+For $m - 3 \ge 4$ (i.e. $m \ge 7$): mod 81 condition. Since $27u^3$ has $v_3 \ge 3$:
+- Mod 3: need $x^3 - bcu \equiv 0 \pmod 3$, so $x \equiv ... $: $x^3 \equiv bcu \pmod 3$.
+
+Hmm, let's consider the structure: given $b, c$ (units with $9 \mid b+c$), and $u = (b+c)/9$, we need $x^3 \equiv bcu - 27u^3 \pmod{3^{m-3}}$ with $x \in [1,3^{k-1}]$.
+
+The cubing map: For $x$ ranging over $[1, 3^{k-1}]$ (complete residues mod $3^{k-1}$), and condition mod $3^{m-3}$.
+
+Since $m-3$ vs $k-1$: For our cases: $G(6,7)$: $x \in [1,3^5]$, condition mod $3^4$. $G(4,4)$: $x \in [1,3^3]$, condition mod $3^1$.
+
+Hmm, for $G(4,4)$: condition is just mod 3: $x^3 + 27u^3 - bcu \equiv 0 \pmod 3$, i.e., $x^3 \equiv bcu \pmod 3$, i.e., $x \equiv bcu \pmod 3$ (as $x^3 \equiv x \bmod 3$). Given $b,c$: $u$ is determined, so we need $x \equiv bcu \pmod 3$: exactly $3^3/3 = 9$ values of $x \in [1,27]$. So $G(4,4) = 9 \times \#\{(b,c) : b,c$ units in $[1,81]$, $9 \mid b+c\}$.
+
+Count pairs $(b,c)$ units in $[1,81]$ with $9 \mid b+c$: For each unit $b$ (there are $\phi(81) = 54$), we need $c \equiv -b \pmod 9$; $c$ unit automatically (since $-b$ is coprime to 3). Number of $c \in [1,81]$ with $c \equiv -b \pmod 9$: $81/9 = 9$. So $54 \times 9 = 486$ pairs. So $G(4,4) = 9 \cdot 486 = 4374$.
+
+Hmm, so $F(5,4) = F(4,1) + 3 \cdot G(4,4) = 177147 + 3 \cdot 4374 = 177147 + 13122 = 190269$.
+
+Now $G(6,7)$: $x \in [1,3^5]$, $b,c$ units in $[1,3^6]$, $9 \mid b+c$, $u=(b+c)/9$, condition $v_3(x^3 + 27u^3 - bcu) \ge 4$, i.e., $x^3 + 27u^3 - bcu \equiv 0 \pmod{81}$.
+
+Hmm, this is more complex. Let's think.
+
+Let me denote $b$ unit, $c = -b + 9v$ where... Since $9 \mid b+c$, write $c = -b + 9v$ for some integer $v$; then $u = v$. Hmm, $c$ must be in $[1, 3^6]$ and a unit (automatic since $c \equiv -b$ mod 3 which is a unit).
+
+So parametrize: $b$ unit in $[1,3^6]$ (54Â·27 = 1458 choices), $v$ such that $c = 9v - b \in [1, 3^6]$. For fixed $b$, as $c$ ranges over $[1,3^6]$ with $c \equiv -b \pmod 9$, $v$ ranges over... $c = 9v - b$, $c \in [1,3^6]$: $v$ ranges over $\lceil (1+b)/9 \rceil$ to $\lfloor (3^6+b)/9 \rfloor$: that's $3^6/9 = 729$ values. So $v$ ranges over 729 consecutive integers, which form a complete residue system mod 729 = $3^6$. But we need condition mod 81 involving $u = v$: $x^3 + 27v^3 - bcv \equiv 0 \pmod{81}$ where $c = 9v - b$.
+
+Let's expand: $bcv = b(9v-b)v = 9bv^2 - b^2 v$.
+
+So the expression: $E = x^3 + 27v^3 - 9bv^2 + b^2 v$.
+
+Condition: $E \equiv 0 \pmod{81}$.
+
+Hmm. And $x \in [1, 3^5]$ (complete residues mod 243), $b$ unit mod $3^6$ range, $v$ complete residues mod $3^6$ (729 consecutive integers).
+
+Since the condition is mod 81, we only care about $x, b, v$ mod 81, 81, 81 respectively? Well, $E$ depends on $x$ mod 81, $b$ mod 81, $v$ mod 81. And the ranges: $x \in [1,243]$: each residue mod 81 appears 3 times. $b$: units in $[1, 729]$: each unit residue mod 81 appears 9 times. $v$: 729 consecutive integers: each residue mod 81 appears 9 times.
+
+So $G(6,7) = 3 \cdot 9 \cdot 9 \cdot \#\{(x,b,v) \in (\mathbb{Z}/81)^3 : x$ unit? no wait, $x$ can be anything (x â [1,3^5] any integer, so $x$ mod 81 anything), $b$ unit mod 81, $v$ anything mod 81, $E \equiv 0 \pmod{81}\}$.
+
+Hold on: we need to be careful â we need to double check whether the constraint is exactly "E â¡ 0 mod 81" and whether the ranges map onto residues uniformly. Yes: $x$ ranges over $[1,243]$ = complete residues mod 81 each appearing 3 times. $b$ ranges over units in $[1,729]$: units mod 729 reduce to units mod 81, each unit mod 81 has 9 lifts to units mod 729. $v$ ranges over 729 consecutive integers: complete residues mod 81, each appearing 9 times.
+
+So $G(6,7) = 3 \cdot 9 \cdot 9 \cdot H$ where $H = \#\{(x,b,v) \in (\mathbb{Z}/81) \times (\mathbb{Z}/81)^* \times (\mathbb{Z}/81) : x^3 + 27v^3 - 9bv^2 + b^2v \equiv 0 \pmod{81}\}$.
+
+Hmm wait, but I should double check the substitution $c = 9v - b$: we need $c$ to be in the range $[1,3^6]$, and I claimed $v$ ranges over 729 consecutive integers (complete residues mod 729, hence mod 81 uniformly). Let's verify with $b=1$: $c = 9v-1 \in [1,729]$: $v \in [2/9, 730/9] = [0.22, 81.1]$, so $v \in \{1,...,81\}$: 81 values. Hmm, that's not 729! Let me recompute. Oh I see, I conflated: $c$ ranges over residues mod 9 class, so for fixed $b$, the number of valid $c$ in $[1,729]$ is $729/9 = 81$, not 729. Let me redo: units $b$ in $[1,3^6] = [1,729]$: 486 of them. For each, $c$ with $c \equiv -b \pmod 9$, $c \in [1,729]$: 81 choices. Total pairs: $486 \cdot 81 = 39366$. And with $v$: $c = 9v - b$, so $v$ determined by $c$; for fixed $b$, $v$ ranges over 81 consecutive integers (complete residues mod 81). 
+
+So: $b$ ranges over units in $[1,729]$: each unit residue mod 81 appears 9 times. $v$ ranges over 81 consecutive integers for each $b$: complete residues mod 81, once each. So the pair $(b, v)$ covers each (unit $b$ mod 81, $v$ mod 81) combination exactly 9 times. And $x$: each residue mod 81 appears 3 times.
+
+So $G(6,7) = 9 \cdot 3 \cdot H = 27H$.
+
+Similarly, let me double check $G(4,4)$ with this method: $G(4,4) = \#\{(x,b,c): x \in [1,27], b,c$ units in $[1,81]$, $v_3(27x^3+b^3+c^3) \ge 4\}$ = pairs with $9 \mid b+c$ and $v_3(x^3 + 27v^3 - 9bv^2+b^2v) \ge 1$, i.e., $x^3 + 27v^3 - 9bv^2 + b^2v \equiv 0 \pmod 3$ â $x \equiv bc v \equiv ...$ hmm let me just use mod 3: $E \equiv x^3 \equiv x \pmod 3$ (since other terms have factors 27, 9, and $b^2 v$ â wait $b^2v$ is not divisible by 3 necessarily). Let me recompute: $E = x^3 + 27v^3 - 9bv^2 + b^2 v$. Mod 3: $E \equiv x^3 + b^2 v \equiv x + b^2 v \pmod 3$. Hmm! Earlier I had the condition $x^3 - bcu \equiv 0 \pmod 3$ with $u = v$: $x \equiv bc v$. Let's check consistency: $c = 9v - b \equiv -b \pmod 3$, so $bcv \equiv -b^2 v \pmod 3$. So $x \equiv -b^2v \pmod 3$, i.e., $x + b^2 v \equiv 0 \pmod 3$ â consistent with $E \equiv x + b^2 v \equiv 0$. Good.
+
+So for $G(4,4)$: for each $(b,v)$ pair (with $b$ unit mod 81 range, $v$ determined), we need $x \in [1,27]$ with $x \equiv -b^2 v \pmod 3$: 9 choices. So $G(4,4) = 9 \cdot (\text{number of } (b,v) \text{ pairs}) = 9 \cdot 486 \cdot 81 / ...$. Hmm wait. Number of $(b,v)$ pairs: $b$ units in $[1,81]$: 54; for each, $v$ ranges over 9 consecutive integers (since $c$ has 9 choices): total $54 \cdot 9 = 486$ pairs. Then $G(4,4) = 9 \cdot 486 = 4374$ â matches earlier. Good.
+
+Now we need $H = \#\{(x, b, v) \in (\mathbb{Z}/81) \times ((\mathbb{Z}/81)^*) \times (\mathbb{Z}/81): E \equiv 0 \pmod{81}\}$ where $E = x^3 + 27v^3 - 9bv^2 + b^2 v$.
+
+Hmm, let's think about this. Condition mod 81. Let's analyze by 3-adic valuations.
+
+$E = x^3 + b^2 v - 9bv^2 + 27v^3$.
+
+Let's think of $E$ as a function. Hmm, is there a nicer form? Recall the original: $27x^3 + b^3 + c^3$ where $c = 9v - b$. Let's compute directly: $b^3 + c^3 = b^3 + (9v-b)^3 = b^3 + 729v^3 - 3\cdot 81 v^2 b + 3 \cdot 9 v b^2 - b^3 = 729v^3 - 243 v^2 b + 27 v b^2$. So $b^3+c^3 = 27v(27v^2 - 9bv + b^2)$. Then total $= 27x^3 + 27v(27v^2 - 9bv+b^2) = 27[x^3 + v(b^2 - 9bv + 27v^2)]$.
+
+So $E = x^3 + v(b^2 - 9bv + 27v^2)$. Hmm, earlier I had $E = x^3 + 27v^3 - 9bv^2 + b^2v$ â that's $x^3 + v(b^2 - 9bv + 27v^2)$ â same. Good.
+
+We need $E \equiv 0 \pmod{81}$.
+
+Note that $b^2 - 9bv + 27v^2$: interesting. Let's think about $v_3$ of this: if $3 \mid b$... but $b$ is a unit. Mod 3: $b^2 - 0 + 0 = b^2 \equiv 1 \pmod 3$. So $b^2 - 9bv+27v^2 \equiv b^2 \pmod 9$? Let's see: $-9bv + 27v^2 \equiv 0 \pmod 9$. So $b^2 - 9bv + 27v^2 \equiv b^2 \pmod 9$, and $b^2 \pmod 9 \in \{1, 4, 7\}$, units. So $b^2-9bv+27v^2$ is a unit!
+
+Therefore $E = x^3 + v \cdot (\text{unit})$, and we need $E \equiv 0 \pmod{81}$.
+
+So: for fixed $v$ a unit, we need $x^3 \equiv -v \cdot U \pmod{81}$ where $U$ is a unit; but if $3 \mid v$ then... let's just do a clean count.
+
+Let $W = b^2 - 9bv + 27v^2$ (a unit mod 81 â well, we need it as a unit mod 81: since $W \equiv b^2 \pmod 9$ and $b^2$ coprime to 3, yes $W$ is a unit).
+
+Condition: $x^3 + vW \equiv 0 \pmod{81}$.
+
+Now, $v_3(x^3)$: if $3 \nmid x$: $x^3$ unit, and $vW$ must be... $x^3 + vW \equiv 0 \pmod{81}$ requires $v_3(x^3) = v_3(vW)$ if that's $< 81$... Since $W$ unit, $v_3(vW) = v_3(v)$. If $3\nmid x$, $v_3(x^3) = 0$, so need $v_3(vW) = 0$ and then $x^3 \equiv -vW \pmod{81}$. If $3 \mid x$, $v_3(x^3) \ge 3$, so need $v_3(vW) \ge 3$, i.e., $27 \mid v$, and then...
+
+Let's handle systematically. We need to count triples $(x, b, v) \in (\mathbb{Z}/81) \times ((\mathbb{Z}/81)^*) \times (\mathbb{Z}/81)$ with $x^3 + vW \equiv 0 \pmod{81}$, $W = b^2 - 9bv+27v^2$.
+
+Subcase 1: $3 \nmid x$. Then need $3 \nmid v$ (as $v_3(x^3+vW) = 0$ required $\ge 4$... precisely, if $3\mid v$ then $v_3(vW) \ge 1 > 0 = v_3(x^3)$, so $v_3(E) = 0 < 4$; so need $3 \nmid v$). Then condition: $x^3 \equiv -vW \pmod{81}$ where both sides units.
+
+Subcase 2: $3 \mid x$, then $v_3(x^3)\ge 3$; need $v_3(vW) \ge 4$?? No: need $v_3(E) \ge 4$ where $E = x^3 + vW$. If $v_3(x^3) \ge 3$ and $v_3(v) \ge 4$... Since $v \in \mathbb{Z}/81$, $v_3(v) \ge 4$ means $v = 0$ mod 81. Hmm, let's think: we need $x^3 \equiv -vW \pmod{81}$ with $v_3(x^3) \ge 3$. Then $v_3(vW) \ge 3$ so $v_3(v)\ge 3$, i.e., $v \equiv 0 \pmod{27}$. So $v \in \{0, 27, 54\}$ mod 81. And then $x^3 \equiv -vW \pmod{81}$.
+
+Let's carefully handle both.
+
+First, let's understand the cubing map mod 81 on units. $(\mathbb{Z}/81)^*$ has order 54 = 2Â·27. Cubing: image has order 18 = 54/3, kernel size 3. The image: which units mod 81 are cubes? $x^3$ mod 81. Units mod 81: 54. Cubes: 18 values. Let's characterize: A unit $u$ mod 81 is a cube iff ... The group $(\mathbb{Z}/81)^* \cong \mathbb{Z}/2 \times \mathbb{Z}/27$. Cubes: $\{g^3\}$. The image is $\mathbb{Z}/2 \times 3\mathbb{Z}/27 \cong \mathbb{Z}/2 \times \mathbb{Z}/9$. Equivalently, $u$ is a cube mod 81 iff $u^{18} \equiv 1 \pmod{81}$ iff ... Alternatively: $u$ is a cube mod $3^n$ ($n\ge 2$) iff $u$ is a cube mod 9 and ... hmm, let's think: the map $u \mapsto u^3$ on $(\mathbb{Z}/3^n)^*$: image = index 3 subgroup. Characterization: $u$ is a cube mod $3^n$ iff $u \equiv$ cube mod $3^n$. Simple test: For $n \geq 2$: $u$ is a cube mod $3^n$ iff $u^{3^{n-2}} \equiv 1$? Hmm, the image of cubing has index 3, and the quotient group $(\mathbb{Z}/3^n)^*/\text{cubes} \cong \mathbb{Z}/3$. The character: $u \mapsto u^{2\cdot 3^{n-2}} \pmod{3^n}$? Let's think concretely for $n=2$ (mod 9): cubes of units mod 9: $1^3=1, 2^3=8, 4^3=64\equiv1, 5^3=125\equiv8, 7^3=343\equiv1, 8^3=512\equiv 8$. So cubes mod 9 = $\{1, 8\}$ = $\{\pm 1\}$. So $u$ is a cube mod 9 iff $u \equiv \pm 1 \pmod 9$. Index 3 â (6 units, 2 cubes... wait $u$ ranges over units mod 9: $\{1,2,4,5,7,8\}$, 6 units; cubes are $\{1,8\}$, index 3 â).
+
+For $n = 4$ (mod 81): cubes are 18 values out of 54. Let's find them: cubes of $1..81$ units. Alternatively: $u$ is a cube mod 81 iff $u \equiv t^3$ for some unit $t$. Since cubing is a homomorphism with image of order 18, and $u$ cube iff $u^{18} = 1$ (image = kernel of $u \mapsto u^{18}$... let's verify: image of cubing = set of $u$ with $u^{54/18} = u^3$... hmm. Let's use: In an abelian group $G$ of order $N$, the image of the map $g \mapsto g^3$ (when $3 \mid N$) is the subgroup $\{g^3\}$ of order $N/\gcd$-ish. The condition for $u \in \text{Im}$: $u^{N/|Im|}$... Let's think: $G = \mathbb{Z}/2 \times \mathbb{Z}/27$ (additive). Cubes correspond to multiplication by 3: image = $\{3g\} = \mathbb{Z}/2 \times 3\mathbb{Z}/27$. Condition for element $h=(h_1,h_2)$ to be in image: $h_2 \in 3\mathbb{Z}/27$. 
+
+In multiplicative terms with $G \cong \mathbb{Z}/2\times\mathbb{Z}/27$: the "2-part" is $\{\pm1\}$ and the "3-part" is the group of units $\equiv 1 \pmod 3$ of order 27. Condition: the 3-part of $h$ must be a cube in the 3-part. Equivalently, $h$ raised to power 9 (killing the 3-part's ... hmm). Let's find the criterion: The 3-part subgroup is $\{u : u \equiv 1 \pmod 3\}$ of order 27, cyclic generated by 4 (since $4 = 1+3$; $4^3 = 64 \equiv 64 \pmod{81}$, $4^9 = ...$). Cubes in $\mathbb{Z}/27$ (additive) are multiples of 3, index 3. The character detecting this: $h \mapsto h^{9} \bmod 81$? Let's see: for $h$ in the 3-part, $h = 4^k$; $h$ is a cube iff $3 \mid k$ iff $h \in \langle 4^3 \rangle = \langle 64 \rangle$. And $h^9 = 4^{9k}$; $4^9 = (1+3)^9 = 1 + 27 + \ldots \equiv 1 + 27 \pmod{81}$ (since $\binom{9}{2}\cdot 9 = 36\cdot 9 = 324 = 4\cdot81$, divisible by 81; $\binom91 \cdot 3 = 27$). So $4^9 \equiv 28 \pmod{81}$. So $h^9 = 28^k$. $28 = 1+27$. $28^k = 1 + 27k \pmod{81}$. So $h^9 = 1$ iff $3 \mid k$. So criterion: $h$ (in 3-part) is a cube iff $h^9 \equiv 1 \pmod{81}$.
+
+So overall for general unit $u$ mod 81: write $u = \epsilon \cdot h$ with $\epsilon = \pm 1$ and $h$ in 3-part. Then $u$ is a cube mod 81 iff $h$ is a cube iff $h^9 \equiv 1 \pmod{81}$. Note $u^9 = \epsilon^9 h^9 = \epsilon h^9$ (since $\epsilon^9 = \epsilon$). Hmm, so $u^9 \equiv h^9 \cdot \epsilon$. Alternatively, $u^{18} = h^{18} = (h^9)^2$. So $u$ is a cube iff $u^{18} \equiv 1 \pmod{81}$.
+
+Alternatively, easier: since $\phi(81)/3 = 18$ and the cubes form a subgroup of order 18 = the kernel of the map $u \mapsto u^{18}$. Yes: image of cubing = kernel of raising to 18th power (as the image has order 18 and consists of elements whose 18th power is 1... need to double check that kernel of $u\mapsto u^{18}$ has order 18: $G \cong \mathbb{Z}/2\times \mathbb{Z}/27$: kernel of multiplication by 18: $\{g : 18g = 0\}$: in $\mathbb{Z}/2$: $18g = 0$ always; in $\mathbb{Z}/27$: $18 g = 0 \iff 9\cdot 2g = 0 \iff 2g \equiv 0 \pmod 3$... wait $18 g \bmod 27$: $18g \equiv 0 \pmod{27}$ iff $27 \mid 18g$ iff $3 \mid 2g$ iff $3\mid g$. So kernel $= \mathbb{Z}/2 \times 3\mathbb{Z}/27$, order $2\cdot 9 = 18$ â. And image of multiplication by 3 = $\mathbb{Z}/2 \times 3\mathbb{Z}/27$ â same. 
+
+So: a unit $u$ mod 81 is a cube mod 81 iff $u^{18} \equiv 1 \pmod{81}$.
+
+Alternatively, we

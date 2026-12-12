@@ -1,0 +1,31 @@
+Load requested for hf:ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf.
+Check progress: magnitude models show hf:ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf
+load_s=132
+  Active model    Qwen4 35B-A3B (IQ2_S)
+prompt_tokens=2127 completion_tokens=2 chunks=2 ttft=34.18s decode=3.9 tok/s total=34.5s
+usage: {'prompt_tokens': 2127, 'completion_tokens': 2, 'total_tokens': 2129, 'prompt_tokens_details': {'cached_tokens': 0}}
+palindrome: prompt=69 tok ttft=4.9s pp~14.1 tok/s completion=122 decode=7.43 tok/s wall=21.6s
+
+def is_palindrome(s):
+    # Filter to alphanumeric characters and convert to lowercase
+    filtered = [c for c in s.lower() if c.isalnum()]
+    return filtered == filtered[::-1]
+
+# Test 1: Classic palindrome
+assert is_palindrome("racecar") == True
+
+# Test 2: Palindrome ignoring case and non-alphanumeric characters
+assert is_palindrome("A man, a plan, a canal: Panama") == True
+
+# Test 3: Not a palindrome
+assert is_palindrome("hello world") == False
+
+PALINDROME_PASS
+prompt_tokens=33 completion_tokens=128 chunks=128 ttft=2.75s decode=7.5 tok/s total=19.9s
+usage: {'prompt_tokens': 33, 'completion_tokens': 128, 'total_tokens': 161, 'prompt_tokens_details': {'cached_tokens': 0}}
+prompt_tokens=33 completion_tokens=128 chunks=128 ttft=2.71s decode=8.1 tok/s total=18.6s
+usage: {'prompt_tokens': 33, 'completion_tokens': 128, 'total_tokens': 161, 'prompt_tokens_details': {'cached_tokens': 0}}
+prompt_tokens=33 completion_tokens=128 chunks=128 ttft=2.74s decode=8.3 tok/s total=18.1s
+usage: {'prompt_tokens': 33, 'completion_tokens': 128, 'total_tokens': 161, 'prompt_tokens_details': {'cached_tokens': 0}}
+peak_used_MB=10194 min_avail_MB=5164 peak_vram_MB=3738
+Stopped the active local model.
