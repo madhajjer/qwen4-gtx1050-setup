@@ -61,7 +61,7 @@ free RAM the page cache gets.
 | Knob | Affects | Trade-off |
 |---|---|---|
 | Quant type (IQ2_S vs IQ3_XXS) | quality, RAM, speed | smaller = faster and less RAM, lower quality |
-| `token_embd` re-quant | RAM | -700 MB, no measurable quality loss |
+| `token_embd` re-quant | RAM, quality | -700 MB; PPL unchanged, small drift (KLD 0.03 vs stock) |
 | `-c` context | VRAM (KV cache) | more context = less VRAM for MoE cache = slower |
 | `-ctk/-ctv` KV quant | VRAM, speed | q4_0 V saves VRAM for 80K, q8_0 is faster on Pascal |
 | `--moe-cache-mib` | tg speed | bigger = more hits, but must fit beside KV + compute buffers |

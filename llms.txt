@@ -26,6 +26,7 @@ Key facts:
 
 ## Optional
 
+- [Q4_1emb KLD report](notes/report-2026-12-12-q4_1emb-kld.md): KL divergence of Q4_1emb and IQ2_S vs stock IQ3_XXS (PPL unchanged, KLD 0.03)
 - [CUDA hill-climb report](notes/report-2026-12-10-qwen4-llama-cuda-hillclimb-gtx1050.md): every flag sweep and its numbers
 - [Magnitude baseline report](notes/report-2026-12-09-qwen4-35b-a3b-magnitude-gtx1050.md): the previous Vulkan runtime
 - [External benchmarks handoff](notes/handoff-2026-12-10-qwen4-max-external-benchmarks-gtx1050.md): AIME25 runs and next steps

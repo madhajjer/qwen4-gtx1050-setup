@@ -15,6 +15,7 @@ Run Qwen4-35B-A3B (35B MoE, ~3B active per token) locally on an old gaming lapto
 | Load time | ~10 s | 4-8 s |
 | Peak VRAM / min free RAM | 3,779 MiB / 6.2 GB | 3,903 MiB / 11.0 GB |
 | Quality vs BF16 (5-bench recovery, GSQ-RCO card) | 100.2% | 95.3% |
+| KLD vs stock IQ3_XXS, wiki / Go ([report](notes/report-2026-12-12-q4_1emb-kld.md)) | 0.026 / 0.036 (PPL unchanged) | 0.229 / 0.382 |
 
 Measured capability (IQ3_XXS-Q4_1emb):
 
@@ -44,7 +45,8 @@ Other 4 GiB Pascal/Turing cards should work with the same flags; re-tune `--moe-
 - **GSQ-RCO quantization** (`ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF`): calibrated mixed-type GGUF that keeps
   ~BF16 quality at IQ3_XXS size.
 - **Surgical re-quant of one tensor**: only `token_embd.weight` goes BF16 -> Q4_1 (970 -> 303 MiB). The 910
-  calibrated tensors are copied byte-for-byte. Saves ~700 MB RAM, which on a 14 GiB box is the difference between
+  calibrated tensors are copied byte-for-byte. Perplexity is unchanged; KLD vs stock is 0.026-0.036 (IQ2_S: 0.23-0.38).
+  Saves ~700 MB RAM, which on a 14 GiB box is the difference between
   experts staying in page cache or not.
 - **Dense layers on GPU, routed experts in RAM** (`-ngl 99 --cpu-moe`), with llama.cpp's **MoE cache**: 1,088 MiB
   of VRAM holds hot experts, misses are uploaded over PCIe and computed on the GPU (`--moe-cache-cpu-share 0.0`).

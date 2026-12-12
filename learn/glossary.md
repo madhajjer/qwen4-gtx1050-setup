@@ -394,6 +394,12 @@ Highest GPU memory used, and lowest free system memory during a run. Safety marg
 - **is_palindrome**: a smoke test: write the function plus 3 asserts, then run them.
 Relates to: BF16 recovery, reasoning budget.
 
+**KLD (KL divergence), same top-1**
+How far a quant's next-token probabilities move from a reference model, averaged over a text (`llama-perplexity
+--kl-divergence`). 0 = identical. **Same top-1** = share of positions where both pick the same most likely token.
+Catches drift that perplexity hides: Q4_1emb keeps PPL unchanged but has KLD 0.026-0.036 vs stock IQ3_XXS.
+Relates to: BF16 recovery, quant types.
+
 **Hill-climb**
 Changing one knob at a time, keeping what improves speed, until nothing does. How the flags in `serve.sh` were
 chosen (see `notes/report-2026-12-10-*`).
