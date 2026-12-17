@@ -7,4 +7,4 @@ HERE=$(cd "$(dirname "$0")/.." && pwd)
 LLAMA=${LLAMA:-$HOME/llama.cpp/build/bin}
 "$LLAMA/llama-quantize" --tensor-type-file "$HERE/quantize/tensor_types.txt" \
   --imatrix "$HERE/quantize/dummy_imatrix.dat" "$1" "$2" IQ3_XXS
-# Then put shard 2 (ngram Q8_0 table, 21.8 GB) next to the output as <out-stem>-00002-of-00002.gguf (hardlink ok).
+# Then put shard 2 (ngram-BF16 40.96 GB lossless, or ngram-Q8_0 21.8 GB) next to the output as <out-stem>-00002-of-00002.gguf (hardlink/symlink ok).

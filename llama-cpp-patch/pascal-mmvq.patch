@@ -1,8 +1,21 @@
+diff --git a/ggml/src/ggml-cuda/mmvf.cu b/ggml/src/ggml-cuda/mmvf.cu
+index 292aa143f..1d9f3551e 100644
+--- a/ggml/src/ggml-cuda/mmvf.cu
++++ b/ggml/src/ggml-cuda/mmvf.cu
+@@ -1085,7 +1085,7 @@ bool ggml_cuda_should_use_mmvf(const ggml_tensor * src0, ggml_type type_src1, gg
+                 if (cc >= GGML_CUDA_CC_TURING) {
+                     return ne11 <= 4;
+                 }
+-                return ne11 <= 3;
++                return ne11 <= MMVF_MAX_BATCH_SIZE;
+             } else if (GGML_CUDA_CC_IS_AMD(cc)) {
+                 if (fp32_mma_hardware_available(cc)) {
+                     return ne11 <= 3;
 diff --git a/ggml/src/ggml-cuda/mmvq.cu b/ggml/src/ggml-cuda/mmvq.cu
-index b1d560c..c3c19f7 100644
+index a1c274227..63b05e7a3 100644
 --- a/ggml/src/ggml-cuda/mmvq.cu
 +++ b/ggml/src/ggml-cuda/mmvq.cu
-@@ -493,9 +493,9 @@ static constexpr __device__ int get_mmvq_mmid_max_batch_for_device() {
+@@ -517,9 +517,9 @@ static constexpr __device__ int get_mmvq_mmid_max_batch_for_device() {
  
  static constexpr __host__ __device__ int calc_nwarps(ggml_type type, int ncols_dst, mmvq_parameter_table_id table_id, bool small_k = false, bool halve_iters = false) {
      if (table_id == MMVQ_PARAMETERS_GENERIC || table_id == MMVQ_PARAMETERS_PASCAL_DP4A) {
@@ -14,13 +27,15 @@ index b1d560c..c3c19f7 100644
          }
          switch (ncols_dst) {
              case 1:
-@@ -668,6 +668,9 @@ static constexpr __host__ __device__ int calc_rows_per_block(ggml_type type, int
+@@ -706,7 +706,10 @@ static constexpr __host__ __device__ int calc_rows_per_block(ggml_type type, int
                  if (table_id == MMVQ_PARAMETERS_GB10) {
                      return type == GGML_TYPE_IQ2_S || type == GGML_TYPE_IQ3_S ? 2 : 1;
                  }
+-                return (table_id == MMVQ_PARAMETERS_GENERIC || table_id == MMVQ_PARAMETERS_PASCAL_DP4A || table_id == MMVQ_PARAMETERS_RDNA1) && mmvq_two_rows_ncols1(type) ? 2 : 1;
 +                if (table_id == MMVQ_PARAMETERS_PASCAL_DP4A) {
 +                    return 2;
 +                }
-                 return (table_id == MMVQ_PARAMETERS_GENERIC || table_id == MMVQ_PARAMETERS_PASCAL_DP4A || table_id == MMVQ_PARAMETERS_RDNA1) && mmvq_two_rows_ncols1(type) ? 2 : 1;
++                return (table_id == MMVQ_PARAMETERS_GENERIC || table_id == MMVQ_PARAMETERS_RDNA1) && mmvq_two_rows_ncols1(type) ? 2 : 1;
              case 2:
              case 3:
+             case 4:

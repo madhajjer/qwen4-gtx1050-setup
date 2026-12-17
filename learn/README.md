@@ -11,10 +11,8 @@ Suggested order: read the concept map first, then look terms up in the glossary 
 
 ## The setup in one paragraph
 
-A **model** (Qwen4-35B-A3B) is a **mixture of experts**: 35B weights stored, ~3B used per **token**. Its weights are
-stored as a **GGUF** file in two **shards**, compressed by **quantization** (GSQ-RCO's **IQ3_XXS** mix). The
-**runtime** (upstream **llama.cpp**'s `llama-server`) puts the small, always-used **dense** weights in the GPU's
-**VRAM**, keeps the big, rarely-used **routed experts** in **RAM**, and copies the hot ones into a VRAM **MoE cache**.
-The huge **n-gram (PLE) table** stays on disk and is read row by row (**lazy mode**). Speed is measured as **pp**
+A **model** (**Swift-Qwen4-35B-A3B** or base Qwen4-35B-A3B) is a **mixture of experts**: 35B weights stored, ~3B used per **token**. Its weights are
+stored as a **GGUF** file in two **shards**, compressed by **quantization** (GSQ-RCO's **IQ3_XXS** mix, with `token_embd` re-quantized to **Q4_1**). Two **runtimes** cover different needs: **Strata** (`0.1.79` CUDA12 + **MTP**) pins all experts in RAM for the fastest 32K serving (~18 t/s), while upstream **llama.cpp** (`b13405`) streams missed experts into a VRAM **MoE cache** for desktop-safe RAM or 80K context — with **TurboQuant KV** (`q8_0/turbo3`) keeping 80K decode fast on `sm_61`.
+The huge **n-gram (PLE) table** (`ngram-BF16`, lossless) stays on disk and is read row by row (**lazy mode**). Speed is measured as **pp**
 (reading the prompt) and **tg** (writing the answer) in tokens per second; quality is measured by **benchmarks**
-(AIME25, Holdout-43). The **reasoning budget** controls how long the model thinks before answering.
+(Full-104 / Holdout-43, Driftwood, AIME25). The **reasoning budget** controls how long the model thinks before answering.

@@ -24,9 +24,10 @@ Relates to: quantization, tensor.
 A named block of weights, e.g. `blk.3.ffn_up_exps.weight`. A GGUF file is a list of tensors plus metadata.
 Relates to: GGUF, tensor-type file, `-ot`.
 
-**Qwen4-35B-A3B**
+**Qwen4-35B-A3B / Swift-Qwen4-35B-A3B**
 The model. "35B" total parameters, "A3B" = about 3B **active** per token. Architecture name in GGUF: `qwen4exp`.
 40 layers: 30 DeltaNet + 10 QSA attention, MoE in every layer, plus PLE, hyper-connections and an MTP head.
+**Swift-Qwen4-35B-A3B** (`ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF`) is a reasoning-efficient variant whose shard 1 shares 811/911 tensors byte-for-byte with ISTA's base `IQ3_XXS` and uses the exact same PLE shard 2.
 Relates to: MoE, DeltaNet, QSA, PLE, hyper-connections, MTP.
 
 **Mixture of Experts (MoE)**
@@ -90,15 +91,22 @@ per token, so it lives in RAM. Re-quantized here from BF16 to Q4_1 to save ~700 
 Relates to: Q4_1, surgical re-quant, RAM.
 
 **PLE (per-layer embedding) / n-gram table / Engram**
-An extra, very large lookup table (`per_layer_token_embd.weight`, 21.8 GB at Q8_0) indexed by hashes of the last
+An extra, very large lookup table (`per_layer_token_embd.weight`: 40.96 GB at lossless `BF16`, or 21.8 GB at `Q8_0`) indexed by hashes of the last
 few tokens (n-grams). It injects memorized knowledge cheaply: a few rows read per token, no big math. Shipped as its
-own GGUF file, used as shard 2. "Engram" is the name qwen.v uses for it.
+own GGUF file, used as shard 2. Direct KLD testing showed `Q8_0` flips ~5–6% of top-1 tokens, so `ngram-BF16` is preferred for 0 extra VRAM. "Engram" is the name qwen.v uses for it.
 Relates to: shard, lazy mode, mmap, NVMe.
 
 **MTP (multi-token prediction) head**
-An extra layer (`blk.40`) trained to guess the token after next. Can drive speculative decoding. Ignored here
-("unused tensor blk.40..." in the log).
-Relates to: speculative decoding.
+An extra layer (`blk.40`) trained to guess the token after next. Drives speculative decoding. Unused in `llama.cpp` here (slower on PCIe-streamed MoE), but enabled in **Strata** with `draft_vocab_en.bin` (64.9 MiB) and `--spec 3 --spec-min-p 0.5` for 85–97% draft acceptance (~18 t/s live decode).
+Relates to: speculative decoding, Strata.
+
+**Strata (`q4-lite 0.1.79` CUDA12)**
+An alternative CUDA inference engine (`~/strata-engine`) that pins the full 11.28 GiB expert arena in RAM (`STRATA_RESIDENT_HEADROOM_GIB=0.25`, needs ~13.5 GiB free RAM) and pairs it with a trimmed-vocab MTP drafter (`draft_vocab_en.bin`). Fastest 32K setup on this laptop (17.5–18.1 t/s live decode, 102/104 Full-104), while `llama.cpp` remains better for >32K context or desktop-safe RAM.
+Relates to: MTP, MoE, `serve-strata.sh`.
+
+**TurboQuant KV (`turbo2` / `turbo3` / `turbo4`)**
+A KV-cache quantization scheme using a Walsh-Hadamard Transform (WHT) followed by Lloyd-Max 2/3/4-bit scalar quantization, originally implemented for `llama.cpp` in [TheTom/llama-cpp-turboquant](https://github.com/TheTom/llama-cpp-turboquant) (`feature/turboquant-kv-cache`). Ported onto upstream `llama.cpp b13405` (`llama-cpp-patch/turboquant-sm61-b13405.patch`) with two Pascal `sm_61` fixes: unlocking fused sparse QSA `kv_rows` in `fattn-vec` (pre-Turing) and replacing divergent `__constant__` centroid reads with `__shfl_sync` warp-shuffle LUTs. At 80K (`-ctk q8_0 -ctv turbo3`), it runs +18.2% faster at 13K depth (`10.72` vs `9.07` t/s) and uses 68 MiB less VRAM than `q8_0/q4_0`.
+Relates to: KV cache, QSA, `fattn-vec`, `build-llama.sh`.
 
 **Logits / sampling**
 The model outputs a score per vocabulary token (logits). The **sampler** turns them into a choice:
